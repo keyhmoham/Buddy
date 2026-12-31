@@ -11,6 +11,7 @@ import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/profile_parts.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../domain/models/profile.dart';
+import '../../../../shared/navigation/app_paths.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../../../../shared/profile/profile_commands.dart';
 import '../../../../shared/profile/profile_members.dart';
@@ -88,9 +89,7 @@ class RoomProfilePage extends ConsumerWidget {
           icon: AppIcons.hub,
           label: context.l10n.workspace,
           value: r.spaceName,
-          onTap: () => unawaited(
-            AppRoutes.current.openEntityProfile(context, section: 'Spaces', title: r.spaceName, id: r.spaceId),
-          ),
+          onTap: () => unawaited(AppRoutes.current.open(context, AppPaths.spaceProfile(r.spaceId), known: r.spaceName)),
         ),
     ],
   );

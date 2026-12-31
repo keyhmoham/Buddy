@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
+import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -13,16 +14,20 @@ import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/scroll_edges.dart';
+import '../../../design/widgets/settings_kit.dart';
+import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/post.dart';
 import '../../../domain/models/uploaded_file.dart';
 import '../../../shared/files/file_types.dart';
+import '../../../shared/navigation/app_paths.dart';
+import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
 import '../../conversation/presentation/widgets/attachment_bubble.dart';
 import '../../posts/domain/feed_post_mapper.dart';
 import '../../posts/presentation/feed_post_card.dart';
-import 'profile/entity_profile.dart';
+import '../data/one_post.dart';
 
 /// A post found by search, in full as the feed shows it; liking it here
 /// likes it.
@@ -174,7 +179,11 @@ class SearchResultCard extends StatelessWidget {
   VoidCallback? _open(BuildContext context) => feed
       ? onOpen
       : _hasProfile
-      ? () => openEntityProfile(context, section: section, title: title, spaceId: spaceId)
+      ? () => AppRoutes.current.open(
+          context,
+          AppPaths.profile(section: section, title: title, space: spaceId),
+          known: title,
+        )
       : null;
 
   @override
@@ -248,6 +257,35 @@ class SearchResultCard extends StatelessWidget {
 }
 
 /// A post found by the feed's search, rendered in full.
+/// The page of the post [id]. What is [known] of it shows at once.
+class PostPage extends ConsumerStatefulWidget {
+  const PostPage({super.key, required this.id, this.known});
+  final String id;
+  final SocialPost? known;
+
+  @override
+  ConsumerState<PostPage> createState() => _PostPageState();
+}
+
+class _PostPageState extends ConsumerState<PostPage> {
+  // It outlives what the one who opened the page handed over.
+  late final _known = widget.known;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_known case final post?) return PostPreview(post: post);
+    final read = ref.watch(postProvider(widget.id));
+    return switch (read) {
+      AsyncData(:final value) => PostPreview(post: value),
+      AsyncError(:final error) => Padding(
+        padding: context.insets(const EdgeInsets.all(22)),
+        child: SettingsError(errorText(error), onRetry: () => ref.invalidate(postProvider(widget.id))),
+      ),
+      _ => Padding(padding: context.insets(const EdgeInsets.all(22)), child: const SkeletonList(itemCount: 1)),
+    };
+  }
+}
+
 class PostPreview extends ConsumerWidget {
   const PostPreview({super.key, required this.post});
   final SocialPost post;

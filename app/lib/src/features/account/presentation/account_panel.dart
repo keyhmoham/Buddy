@@ -10,7 +10,6 @@ import '../../../data/providers.dart';
 import '../../../data/services/push_notification_service.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/panel_scaffold.dart';
@@ -22,10 +21,6 @@ import '../domain/account_area.dart';
 import 'account_forms.dart';
 import 'account_hub_content.dart';
 import 'bale_pay_panel.dart';
-
-/// Opens one account area as a modal panel.
-Future<void> showAccountPanel(BuildContext context, AccountArea area) =>
-    showFloatingPanel(context, AccountPanel(area: area), maxWidth: area == AccountArea.invitations ? 760 : 1000);
 
 /// One account area (invitations, wallet, usage or account), backed directly
 /// by the platform action contract.

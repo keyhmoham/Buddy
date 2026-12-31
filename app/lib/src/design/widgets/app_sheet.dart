@@ -287,31 +287,44 @@ Future<T?> showAppSheet<T>(
       context: context,
       width: math.max(440, maxWidth),
       builder: (_) => SafeArea(
-        child: Align(alignment: Alignment.topCenter, child: _SheetScroll(child: child)),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: _SheetScroll(child: child),
+        ),
       ),
     );
   }
-  return _showBottomSheet<T>(
-    context,
-    child,
-    heightFactor: heightFactor,
-    showDragHandle: showDragHandle,
-    fullScreen: fullScreen,
-    aboveKeyboard: aboveKeyboard,
-    maxWidth: maxWidth,
+  final navigator = Navigator.of(context, rootNavigator: true);
+  return navigator.push(
+    appSheetRoute<T>(
+      context,
+      child,
+      themes: InheritedTheme.capture(from: context, to: navigator.context),
+      heightFactor: heightFactor,
+      showDragHandle: showDragHandle,
+      fullScreen: fullScreen,
+      aboveKeyboard: aboveKeyboard,
+      maxWidth: maxWidth,
+    ),
   );
 }
 
-Future<T?> _showBottomSheet<T>(
+/// The bottom sheet of [showAppSheet] as a route, for a page that is one
+/// ([settings]).
+Route<T> appSheetRoute<T>(
   BuildContext context,
   Widget child, {
-  required double? heightFactor,
-  required bool showDragHandle,
-  required bool fullScreen,
-  required bool aboveKeyboard,
-  required double maxWidth,
-}) => showAdaptiveSheet<T>(
+  RouteSettings? settings,
+  CapturedThemes? themes,
+  double? heightFactor,
+  bool showDragHandle = true,
+  bool fullScreen = true,
+  bool aboveKeyboard = true,
+  double maxWidth = 640,
+}) => adaptiveSheetRoute<T>(
   context,
+  settings: settings,
+  themes: themes,
   maxWidth: maxWidth,
   cornerRadius: context.style(ShapeProps.sheet),
   alwaysExpandable: heightFactor != null,

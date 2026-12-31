@@ -2,7 +2,6 @@
 // visible, or when a screen is not laid out right-to-left. Text that comes
 // from the server or from the fixtures (names, message bodies) is listed in
 // [_dataWords]; everything else must be translated.
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -28,10 +27,8 @@ import 'package:tooti/src/features/assistant/presentation/tasks_panel.dart';
 import 'package:tooti/src/features/chats/presentation/chat_page.dart';
 import 'package:tooti/src/features/chats/presentation/messenger_panel.dart';
 import 'package:tooti/src/features/developer/presentation/developer_console.dart';
-import 'package:tooti/src/features/explore/presentation/explore_market.dart' show openMarket;
 import 'package:tooti/src/features/feed/presentation/home_tab_bar.dart';
 import 'package:tooti/src/features/routines/presentation/routines_panel.dart';
-import 'package:tooti/src/features/settings/presentation/settings_screen.dart';
 import 'package:tooti/src/features/store/presentation/market_screen.dart';
 import 'package:tooti/src/features/themes/presentation/themes_store_screen.dart';
 import 'package:tooti/src/features/workspace/presentation/profile/account_profile.dart';
@@ -42,10 +39,12 @@ import 'package:tooti/src/features/workspace/presentation/widgets/space_facility
 import 'package:tooti/src/features/workspace/presentation/widgets/space_memory_tab.dart';
 import 'package:tooti/src/features/workspace/presentation/widgets/space_previews_tab.dart';
 import 'package:tooti/src/features/workspace/presentation/workspace_screen.dart';
+import 'package:tooti/src/shared/navigation/app_paths.dart';
 import 'package:tooti/src/shared/navigation/app_routes.dart';
 
 import '../fake_tooti_service.dart';
 import '../features/admin/admin_fixtures.dart';
+import '../support/pages_alone.dart';
 import '../support/test_app.dart';
 
 /// Latin words that are fine in Persian UI: product, protocol and unit names,
@@ -255,7 +254,7 @@ void main() {
   const sizes = {'desktop': Size(1280, 800), 'phone': Size(390, 844)};
   for (final sz in sizes.entries) {
     final screens = <String, Widget Function()>{
-      'settings': () => const SettingsScreen(),
+      'settings': () => const SettingsAlone(),
       'messenger': () => const MessengerPanel(),
       'chat_direct': () => ChatPage(
         chat: FakeTootiService().chats.firstWhere((c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false)),
@@ -263,7 +262,7 @@ void main() {
       'chat_agent': () => ChatPage(chat: FakeTootiService().chats.firstWhere((c) => c.peer?.isAgent ?? false)),
       'market': () => const MarketScreen(),
       'my_agents': () => const AgentsScreen(),
-      'market_agents': () => const MarketScreen(tab: MarketTab.agents),
+      'market_agents': () => const MarketScreen(tab: 'agents'),
       // (Themes page: its built-in pack blurbs are already Persian but name iOS,
       // which the audit reads as untranslated; the phone variant is checked.)
       if (sz.key == 'phone') 'themes_store': () => const ThemesStoreScreen(),
@@ -406,8 +405,7 @@ void main() {
       await t.tap(find.text('general').first);
     },
     'messenger': (t) async {
-      final nav = appNavigatorKey.currentContext!;
-      unawaited(showMessenger(nav));
+      await t.tap(find.text(tt('Chats')).first);
     },
   };
   for (final f in flows.entries) {
@@ -423,7 +421,7 @@ void main() {
     final failures = <String>[];
     t.view.physicalSize = const Size(1280, 800);
     t.view.devicePixelRatio = 1;
-    await t.pumpWidget(deps().wrap(host(const SettingsScreen())));
+    await t.pumpWidget(deps().wrap(host(const SettingsAlone())));
     await settle(t);
     for (final pane in [
       'Account & sign-in',
@@ -573,7 +571,10 @@ void main() {
       deps().wrap(
         host(
           Builder(
-            builder: (context) => TextButton(onPressed: () => openMarket(context), child: const Text('open agents')),
+            builder: (context) => TextButton(
+              onPressed: () => AppRoutes.current.open(context, AppPaths.store()),
+              child: const Text('open agents'),
+            ),
           ),
         ),
       ),
@@ -618,15 +619,9 @@ void main() {
     t.view.devicePixelRatio = 1;
     seed();
     await t.pumpWidget(
-      TestApp(roomService()).wrap(
-        host(
-          const WorkspaceScreen(
-            initialWorkspace: 'Atlas Collective',
-            initialSpaceId: FakeTootiService.atlasId,
-            initialRoom: 'general',
-          ),
-        ),
-      ),
+      TestApp(
+        roomService(),
+      ).wrap(host(const WorkspaceScreen(name: 'Atlas Collective', spaceId: FakeTootiService.atlasId, roomId: 'a1'))),
     );
     await settle(t);
     final menu = find.byIcon(AppIcons.more).first;

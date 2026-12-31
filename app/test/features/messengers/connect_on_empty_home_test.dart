@@ -36,7 +36,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final deps = fakeDeps(messenger: api, svc: noChats ? _NewAccountService() : FakeTootiService());
-    await tester.pumpWidget(deps.wrap(themedHost(themePacks.first, false, const MessengerPanel(embedded: true))));
+    await tester.pumpWidget(deps.wrap(themedHost(themePacks.first, false, const MessengerPanel())));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 300));
     }

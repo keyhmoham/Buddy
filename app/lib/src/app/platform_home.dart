@@ -2,18 +2,21 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../core/l10n/l10n.dart';
 import '../core/platform/platform_mode.dart';
 import '../core/utils/error_text.dart';
 import '../data/providers.dart';
+import '../design/layout/breakpoints.dart';
 import '../design/theme/style_context.dart';
 import '../design/tokens/app_icons.dart';
 import '../design/widgets/app_menu.dart';
 import '../design/widgets/skeleton.dart';
 import '../features/desk/presentation/web_page_view.dart';
 import '../features/tools/presentation/elpian_app/elpian_app_view.dart';
-import 'app_shell.dart';
+import '../shared/navigation/app_paths.dart';
+import '../shared/navigation/app_routes.dart';
 
 /// Home of a platform's client ([PlatformMode]): the frontend the
 /// platform's organization published — an app the agents of a space built —
@@ -121,8 +124,15 @@ class _PlatformHomeState extends ConsumerState<PlatformHome> with WidgetsBinding
 
   void _reload() => ref.invalidate(platformInfoProvider);
 
-  void _openWorkspace() {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AppShell()));
+  void _openWorkspace() => AppRoutes.current.go(context, _workspace);
+
+  /// Where the app itself starts.
+  String get _workspace => AppWindowClass.of(context).hasNavigationRail ? AppPaths.explore : AppPaths.chats;
+
+  /// Goes on to the workspace, unless a page is open over this one.
+  void _leadOn() {
+    if (!mounted || GoRouter.of(context).state.uri.path != AppPaths.home) return;
+    Router.neglect(context, _openWorkspace);
   }
 
   Future<void> _signOut() => ref.read(sessionProvider.notifier).logout();
@@ -233,7 +243,8 @@ class _PlatformHomeState extends ConsumerState<PlatformHome> with WidgetsBinding
     final frontend = info.frontend;
     if (frontend == null) {
       // Nothing published yet: the platform's regular workspace.
-      return const AppShell();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _leadOn());
+      return const Scaffold(body: SafeArea(child: SkeletonPage()));
     }
     if (!_awake) return _wakingScreen(info);
     return Scaffold(

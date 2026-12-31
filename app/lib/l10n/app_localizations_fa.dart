@@ -6957,12 +6957,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get howItWorks => 'چگونه کار می‌کند';
 
   @override
-  String get peopleRoomsMoneyAndTheNode2 => 'افراد، اتاق‌ها، پول و گره.';
-
-  @override
-  String get openAdminConsole => 'باز کردن کنسول مدیر';
-
-  @override
   String get soon => 'به‌زودی';
 
   @override
@@ -9420,9 +9414,6 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get closeChat => 'بستن گفتگو';
-
-  @override
   String get pinnedToTheTopOfYour => 'به بالای گفتگوهایتان سنجاق شد';
 
   @override
@@ -9542,9 +9533,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get answerTheQuestion => 'پاسخ به پرسش';
-
-  @override
-  String get closeMessages => 'بستن پیام‌ها';
 
   @override
   String get markAsRead => 'علامت‌گذاری به‌عنوان خوانده‌شده';

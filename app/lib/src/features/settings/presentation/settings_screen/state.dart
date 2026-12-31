@@ -5,11 +5,6 @@ part of '../settings_screen.dart';
 abstract class _SettingsScreenBase extends ConsumerState<SettingsScreen> {
   final _addMessenger = GlobalKey();
 
-  _SettingsPane _pane = _SettingsPane.appearance;
-
-  /// The page open on a phone; null shows the hub of rows.
-  _SettingsPane? _mobilePane;
-
   /// Panels register here so pull-to-refresh reloads what is on screen.
   final _refresh = SettingsRefreshRegistry();
 
@@ -22,6 +17,4 @@ abstract class _SettingsScreenBase extends ConsumerState<SettingsScreen> {
     null => '…',
   };
   Future<void> _confirmClearCache();
-  Future<void> _openPage(_SettingsPane pane);
-  Widget _buildDetail(BuildContext context, double side, _SettingsPane pane);
 }

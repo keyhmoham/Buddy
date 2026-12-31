@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -19,7 +18,6 @@ import 'package:tooti/src/features/chats/presentation/chat_page.dart';
 import 'package:tooti/src/features/chats/presentation/messenger_panel.dart';
 import 'package:tooti/src/features/feed/presentation/home_tab_bar.dart';
 import 'package:tooti/src/features/routines/presentation/routines_panel.dart';
-import 'package:tooti/src/features/settings/presentation/settings_screen.dart';
 import 'package:tooti/src/features/store/presentation/market_screen.dart';
 import 'package:tooti/src/features/themes/presentation/themes_store_screen.dart';
 import 'package:tooti/src/features/workspace/presentation/profile/account_profile.dart';
@@ -29,10 +27,10 @@ import 'package:tooti/src/features/workspace/presentation/profile/space_profile.
 import 'package:tooti/src/features/workspace/presentation/widgets/space_facility_tabs.dart';
 import 'package:tooti/src/features/workspace/presentation/widgets/space_memory_tab.dart';
 import 'package:tooti/src/features/workspace/presentation/widgets/space_previews_tab.dart';
-import 'package:tooti/src/shared/navigation/app_routes.dart';
 
 import '../fake_tooti_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
+import '../support/pages_alone.dart';
 import '../support/test_app.dart';
 
 Future<void> openProfile(WidgetTester tester, {required bool phone}) async {
@@ -128,14 +126,14 @@ void main() {
   );
 
   final screens = <String, Widget Function()>{
-    'settings': () => const SettingsScreen(),
+    'settings': () => const SettingsAlone(),
     'messenger': () => const MessengerPanel(),
     'chat_direct': () =>
         ChatPage(chat: FakeTootiService().chats.firstWhere((c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false))),
     'chat_agent': () => ChatPage(chat: FakeTootiService().chats.firstWhere((c) => c.peer?.isAgent ?? false)),
     'market': () => const MarketScreen(),
     'my_bots': () => const AgentsScreen(),
-    'market_agents': () => const MarketScreen(tab: MarketTab.agents),
+    'market_agents': () => const MarketScreen(tab: 'agents'),
     'themes_store': () => const ThemesStoreScreen(),
     for (final area in AccountArea.values) 'account_${area.name}': () => AccountPanel(area: area),
     // The space's facility tabs, at the left panel's width.
@@ -220,13 +218,17 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      Future<void> openMessages() async {
-        final nav = appNavigatorKey.currentContext!;
-        unawaited(showMessenger(nav));
+      final phone = size.key == 'phone';
+      // The chats list again: a phone goes back to it, a wide window still shows it.
+      Future<void> backToChats() async {
+        await tester.pumpAndSettle();
+        if (!phone) return;
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.descendant(of: find.byType(HomeTabBar), matching: find.text('Chats')));
         await tester.pumpAndSettle();
       }
 
-      final phone = size.key == 'phone';
       await app('feed');
       await app('profile_menu', () => openProfile(tester, phone: phone));
       await app('widgets_library', () async {
@@ -267,48 +269,17 @@ void main() {
       });
       await app('messenger', () async {
         await openAtlas();
-        await tester.pumpAndSettle();
-        if (phone) {
-          // The profile menu has no Messages shortcut; phones open chats from Home.
-          await tester.tap(find.byTooltip('Back'));
-          await tester.pumpAndSettle();
-          await tester.tap(find.descendant(of: find.byType(HomeTabBar), matching: find.text('Chats')));
-        } else {
-          await openMessages();
-        }
+        await backToChats();
       }, roomService());
       await app('messenger_spaces', () async {
         await openAtlas();
-        await tester.pumpAndSettle();
-        if (phone) {
-          await tester.tap(find.byTooltip('Back'));
-          await tester.pumpAndSettle();
-          await tester.tap(find.descendant(of: find.byType(HomeTabBar), matching: find.text('Chats')));
-          await tester.pumpAndSettle();
-          await tester.tap(find.textContaining('Rooms').last);
-        } else {
-          await openMessages();
-          await tester.tap(find.textContaining('Rooms').last);
-        }
+        await backToChats();
+        await tester.tap(find.textContaining('Rooms').last);
       }, roomService());
       await app('messenger_chat', () async {
         await openAtlas();
-        await tester.pumpAndSettle();
-        if (phone) {
-          await tester.tap(find.byTooltip('Back'));
-          await tester.pumpAndSettle();
-          await tester.tap(find.descendant(of: find.byType(HomeTabBar), matching: find.text('Chats')));
-          await tester.pumpAndSettle();
-        } else {
-          await openMessages();
-        }
-        await tester.tap(
-          find
-              .descendant(of: find.byType(MessengerPanel), matching: find.text('Atlas Collective'))
-              .last, // the panel of the messenger sheet (the chats list of Home is another one)
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.descendant(of: find.byType(MessengerPanel), matching: find.text('general')).last);
+        await backToChats();
+        await tester.tap(find.descendant(of: find.byType(MessengerPanel), matching: find.text('Maya Chen')));
       }, roomService());
       // On a phone the feed is the Explore tab (the app opens on Chats).
       Future<void> openFeed() async {

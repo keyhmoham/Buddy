@@ -36,7 +36,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      fakeDeps(messenger: api).wrap(themedHost(DefaultThemePacks.sky, true, const MessengerPanel(embedded: true))),
+      fakeDeps(messenger: api).wrap(themedHost(DefaultThemePacks.sky, true, const MessengerPanel())),
     );
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));

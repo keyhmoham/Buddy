@@ -3560,8 +3560,6 @@
   },
   "pricing": "Pricing",
   "howItWorks": "How it works",
-  "peopleRoomsMoneyAndTheNode2": "People, rooms, money and the node.",
-  "openAdminConsole": "Open admin console",
   "soon": "Soon",
   "couldnTUpdateDevices": "Couldn’t update devices: {e}",
   "@couldnTUpdateDevices": {
@@ -4930,7 +4928,6 @@
       "e": {}
     }
   },
-  "closeChat": "Close chat",
   "pinnedToTheTopOfYour": "Pinned to the top of your chats",
   "unpinned": "Unpinned",
   "couldNotPin": "Could not pin: {e}",
@@ -5007,7 +5004,6 @@
   "questionsPeopleAndAgentsAskYou": "Questions people and agents ask you will land here.",
   "noText": "(no text)",
   "answerTheQuestion": "Answer the question",
-  "closeMessages": "Close messages",
   "markAsRead": "Mark as read",
   "pinToTop": "Pin to top",
   "couldNotStartChat": "Could not start chat: {e}",

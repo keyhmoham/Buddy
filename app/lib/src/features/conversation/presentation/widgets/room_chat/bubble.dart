@@ -426,7 +426,7 @@ mixin _RoomChatBubble on _RoomChatBase {
       invoke: (namespace, action, body) => ref.read(tootiServiceProvider).invokeAction(namespace, action, body: body),
       spaceId: widget.spaceId,
       roomId: widget.roomId,
-      onOpenTasks: () => showTasksPanel(context),
+      onOpenTasks: () => AppRoutes.current.open(context, AppPaths.tasks),
       // A login card: an app a person needs asks them to sign in, here.
       connectBuilder: (context, props) {
         final card = LoginCard.fromProps({...props, if ('${props['space'] ?? ''}'.isEmpty) 'space': widget.spaceId});

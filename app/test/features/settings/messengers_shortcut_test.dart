@@ -6,8 +6,10 @@ import 'package:tooti/src/design/customization/default_theme_packs.dart';
 import 'package:tooti/src/design/theme/app_settings.dart';
 import 'package:tooti/src/design/theme/app_theme.dart';
 import 'package:tooti/src/design/tokens/app_icons.dart';
-import 'package:tooti/src/features/settings/presentation/profile_menu.dart';
+import 'package:tooti/src/features/settings/presentation/settings_pane.dart';
 import 'package:tooti/src/features/settings/presentation/settings_screen.dart';
+import 'package:tooti/src/shared/navigation/app_paths.dart';
+import 'package:tooti/src/shared/navigation/app_routes.dart';
 
 import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
@@ -43,7 +45,7 @@ void main() {
                 body: TextButton(
                   onPressed: () => Navigator.of(
                     context,
-                  ).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen(openMessengers: true))),
+                  ).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen.page(SettingsPane.messengers))),
                   child: const Text('open'),
                 ),
               ),
@@ -91,7 +93,10 @@ void main() {
             theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF8B7BFF)),
             home: Builder(
               builder: (context) => Scaffold(
-                body: TextButton(onPressed: () => openMessengerSettings(context), child: const Text('open')),
+                body: TextButton(
+                  onPressed: () => AppRoutes.current.open(context, AppPaths.messengers),
+                  child: const Text('open'),
+                ),
               ),
             ),
           ),

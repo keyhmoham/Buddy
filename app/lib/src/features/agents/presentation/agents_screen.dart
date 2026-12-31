@@ -163,12 +163,15 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
       _openTool(bot);
       return;
     }
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AppFrontendScreen(bot: bot)));
+    Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push(MaterialPageRoute<void>(builder: (_) => AppFrontendScreen(bot: bot)));
   }
 
   /// An app runs in a space; from here, the owner's home space.
   Future<void> _openTool(Bot bot) async {
-    final navigator = Navigator.of(context);
+    final navigator = Navigator.of(context, rootNavigator: true);
     final home = ref.read(sessionProvider).session?.homeSpaceId ?? '';
     if (home.isEmpty) return say(context.l10n.openTheAppFromAWorkspace);
     await _do(failed: appL10n.couldNotOpen, () async {

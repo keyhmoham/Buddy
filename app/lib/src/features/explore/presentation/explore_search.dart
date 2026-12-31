@@ -224,6 +224,12 @@ class ExploreSearchController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Shows the search of an address: its words, on its tab.
+  void show(String query, ExploreScope scope) {
+    setScope(scope);
+    setQuery(query);
+  }
+
   void setScope(ExploreScope s) {
     if (s == _scope) return;
     _scope = s;

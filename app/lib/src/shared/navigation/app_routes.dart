@@ -9,11 +9,11 @@ import '../../domain/models/uploaded_file.dart';
 /// confirmations of the desktop host agent, a menu whose page has closed.
 final appNavigatorKey = GlobalKey<NavigatorState>();
 
-/// The pages one area of the app opens in another.
+/// The way from one page of the app to another.
 ///
 /// A feature never imports a feature above it (see `docs/architecture.md`);
-/// when it has to open one, it asks here. The answers are in `app/router.dart`,
-/// the only place that knows every page.
+/// it opens any page by its address (`AppPaths`) here. The answers are in
+/// `app/router/`, the only place that knows every page.
 abstract class AppRoutes {
   const AppRoutes();
 
@@ -24,25 +24,24 @@ abstract class AppRoutes {
 
   static AppRoutes get current => _installed ?? (throw StateError('AppRoutes.current is not set'));
 
-  /// A chat: beside the page, in a panel or as a page of its own.
-  Future<void> openChat(BuildContext context, ChatSummary chat);
+  /// Opens the page at [path] over the one the person is on, and ends when it
+  /// closes. [known] is what the page shows at once instead of reading it: the
+  /// thing itself where the caller has it.
+  Future<Object?> open(BuildContext context, String path, {Object? known});
 
-  /// All the music the person sent or received.
-  Future<void> openMusicLibrary(BuildContext context);
+  /// Goes to the place at [path]: whatever is open over the place the person
+  /// was on closes.
+  void go(BuildContext context, String path, {Object? known});
 
-  /// The profile of a person.
-  Future<void> openAccountProfile(BuildContext context, {required String accountId, String handle = ''});
+  /// Shows another part of the open page: its address changes, the page stays,
+  /// and there is nothing more to go back through.
+  void move(BuildContext context, String path, {Object? known});
 
-  /// The profile of something found by name in [section] (Agents, Apps…).
-  Future<void> openEntityProfile(
-    BuildContext context, {
-    required String section,
-    required String title,
-    String id = '',
-  });
+  /// A chat: beside the page, or as a page of its own.
+  void openChat(BuildContext context, ChatSummary chat);
 
-  /// Where messengers are connected and set up.
-  Future<void> openMessengerSettings(BuildContext context);
+  /// A space the person is in: the one with this [id], else with this [name].
+  Future<void> openSpace(BuildContext context, {String id = '', String name = ''});
 
   /// The account's menu, at [anchor].
   Future<void> openProfileMenu(BuildContext context, {BuildContext? anchor});
@@ -55,15 +54,4 @@ abstract class AppRoutes {
     required Map<String, String> headers,
     Future<Uint8List> Function(UploadedFile file)? download,
   });
-}
-
-/// A page with a pane for the chat a person opens on it: a direct or
-/// messenger chat goes to that pane instead of over the page.
-class ChatBeside extends InheritedWidget {
-  const ChatBeside({super.key, required this.show, required super.child});
-
-  final ValueChanged<ChatSummary> show;
-
-  @override
-  bool updateShouldNotify(ChatBeside oldWidget) => false;
 }

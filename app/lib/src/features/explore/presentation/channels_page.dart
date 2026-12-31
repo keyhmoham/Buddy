@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_sheet.dart';
@@ -22,23 +24,41 @@ import '../../messengers/presentation/found/found_page.dart';
 import '../../messengers/presentation/found/found_sheets.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/network_search.dart';
+import '../../messengers/presentation/found/place_actions.dart';
 import '../../messengers/presentation/network_mark.dart';
 import '../../messengers/presentation/row_avatar.dart';
 import 'explore_result_rows.dart';
 
 /// The channels and groups of the person's messengers: what is popular, the
 /// feeds, and those they are in.
-class ChannelsPage extends StatefulWidget {
-  const ChannelsPage({super.key, required this.choices});
+class ChannelsPage extends ConsumerWidget {
+  const ChannelsPage({super.key, this.choices});
 
-  /// The search of Explore, whose choice of networks this page follows.
+  /// The search of Explore, whose choice of networks this page follows; the
+  /// choice kept on the device without one.
+  final NetworkSearch? choices;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final choices = this.choices ?? ref.watch(placeActionsProvider)?.search;
+    return choices != null
+        ? _Channels(choices: choices)
+        : Scaffold(
+            appBar: PageAppBar(title: Text(inlineText(context, 'Channels', 'کانال‌ها'))),
+            body: Center(child: Text(context.l10n.messengersAreNotAvailableOnThis)),
+          );
+  }
+}
+
+class _Channels extends StatefulWidget {
+  const _Channels({required this.choices});
   final NetworkSearch choices;
 
   @override
-  State<ChannelsPage> createState() => _ChannelsPageState();
+  State<_Channels> createState() => _ChannelsState();
 }
 
-class _ChannelsPageState extends State<ChannelsPage> {
+class _ChannelsState extends State<_Channels> {
   static const _feeds = {FindKinds.feeds, FindKinds.packs};
   static const _rooms = {FindKinds.channels, FindKinds.groups, FindKinds.servers};
   static const _kinds = {..._rooms, ..._feeds, FindKinds.joined};
@@ -228,7 +248,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
           style: AppRow.subtitleStyle(context),
         ),
         end: const RowArrow(),
-        onTap: () => unawaited(AppRoutes.current.openChat(context, chat)),
+        onTap: () => AppRoutes.current.openChat(context, chat),
       );
     }
     final f = a as FoundAt;

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/repositories/my_places.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -11,7 +12,6 @@ import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/near_end.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/panel_empty.dart';
@@ -24,8 +24,8 @@ import '../../../design/widgets/soft_search_field.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/post.dart';
 import '../../../domain/models/uploaded_file.dart';
+import '../../../shared/navigation/app_paths.dart';
 import '../../../shared/navigation/app_routes.dart';
-import 'profile/entity_profile.dart';
 import 'workspace_search.dart';
 import 'workspace_search_cards.dart';
 
@@ -33,26 +33,24 @@ import 'workspace_search_cards.dart';
 /// tests and anything that needs to tell it from the page under it).
 const exploreKey = ValueKey('explore');
 
-/// Opens Explore from the feed: a search across Tooti with no space scope,
-/// so it has no "in this space" tab. [onOpenSpace] opens a space the user is
-/// a member of by name.
-Future<void> showExplore(BuildContext context, {String query = '', ValueChanged<String>? onOpenSpace}) =>
-    showFloatingPanel(
-      context,
-      SearchPanel(key: exploreKey, workspace: '', feed: true, initialQuery: query, onOpenSpace: onOpenSpace),
-      maxWidth: 920,
-      barrierLabel: context.l10n.closeExplore,
-    );
+/// The search at an address: over the whole of Tooti, or over the space
+/// [spaceId], called [name] where that is known.
+class SearchPage extends ConsumerWidget {
+  const SearchPage({super.key, this.query = '', this.spaceId = '', this.name = ''});
+  final String query, spaceId, name;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (spaceId.isEmpty) return SearchPanel(key: exploreKey, workspace: '', feed: true, initialQuery: query);
+    final space = name.isNotEmpty
+        ? name
+        : ref.watch(mySpacesProvider).value?.where((s) => s.id == spaceId).firstOrNull?.name ?? '';
+    return SearchPanel(workspace: space, spaceId: spaceId, initialQuery: query);
+  }
+}
 
 class SearchPanel extends StatefulWidget {
-  const SearchPanel({
-    super.key,
-    required this.workspace,
-    this.spaceId = '',
-    this.feed = false,
-    this.initialQuery = '',
-    this.onOpenSpace,
-  });
+  const SearchPanel({super.key, required this.workspace, this.spaceId = '', this.feed = false, this.initialQuery = ''});
   final String workspace;
   final String spaceId;
 
@@ -60,7 +58,6 @@ class SearchPanel extends StatefulWidget {
   /// sections, without the space/explore tab bar.
   final bool feed;
   final String initialQuery;
-  final ValueChanged<String>? onOpenSpace;
   @override
   State<SearchPanel> createState() => _SearchPanelState();
 }
@@ -160,7 +157,6 @@ class _SearchPanelState extends State<SearchPanel> with SingleTickerProviderStat
           workspace: widget.workspace,
           spaceId: widget.spaceId,
           query: query,
-          onOpenSpace: widget.onOpenSpace,
         ),
       ),
       bottom: inSheet ? null : scope,
@@ -195,12 +191,10 @@ class _SearchResults extends ConsumerStatefulWidget {
     required this.workspace,
     required this.spaceId,
     required this.query,
-    this.onOpenSpace,
   });
   final String section;
   final bool global;
   final bool feed;
-  final ValueChanged<String>? onOpenSpace;
   final String workspace;
   final String spaceId;
   final String query;
@@ -222,23 +216,17 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
       return () => AppRoutes.current.openChat(context, payload);
     }
     if (payload is SocialPost) {
-      return () => showFloatingPanel(
-        context,
-        PostPreview(post: payload),
-        maxWidth: 640,
-        maxHeight: 700,
-        barrierLabel: context.l10n.closePost,
-      );
+      return () => AppRoutes.current.open(context, AppPaths.post(payload.id), known: payload);
     }
-    if (widget.section == 'Spaces' && payload is Map && payload['member'] != false && widget.onOpenSpace != null) {
-      return () {
-        Navigator.of(context).pop();
-        widget.onOpenSpace!(hit.title);
-      };
+    if (widget.section == 'Spaces' && payload is Map && payload['member'] != false) {
+      return () => AppRoutes.current.openSpace(context, id: hit.id, name: hit.title);
     }
     if (const ['Users', 'Agents', 'Apps', 'Workspaces', 'Spaces', 'Rooms'].contains(widget.section)) {
-      return () =>
-          openEntityProfile(context, section: widget.section, title: hit.title, id: hit.id, spaceId: widget.spaceId);
+      return () => AppRoutes.current.open(
+        context,
+        AppPaths.profile(section: widget.section, title: hit.title, id: hit.id, space: widget.spaceId),
+        known: hit.title,
+      );
     }
     return null;
   }
@@ -337,21 +325,3 @@ class _SearchResultsState extends ConsumerState<_SearchResults> {
     );
   }
 }
-
-/// Opens what an inline Explore result names: a person, agent, app or space
-/// profile. [section] is one of Users, Agents, Apps, Spaces.
-Future<void> showExploreEntity(
-  BuildContext context, {
-  required String section,
-  required String title,
-  String id = '',
-}) => openEntityProfile(context, section: section, title: title, id: id);
-
-/// Opens a post found by an inline Explore search.
-Future<void> showExplorePost(BuildContext context, SocialPost post) => showFloatingPanel(
-  context,
-  PostPreview(post: post),
-  maxWidth: 640,
-  maxHeight: 700,
-  barrierLabel: context.l10n.closePost,
-);

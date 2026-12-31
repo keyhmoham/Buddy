@@ -10,6 +10,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../shared/console/console_frame.dart';
 import '../../../shared/console/console_text.dart';
+import '../../../shared/navigation/app_paths.dart';
 import '../../tools/presentation/connect/mcp_sign_in.dart';
 import '../data/admin_answers.dart';
 import '../domain/admin_call.dart';
@@ -22,15 +23,46 @@ import 'llm_providers_tab.dart';
 /// Complete platform administration console. Its hierarchy mirrors the web
 /// console and every card talks to the backend action used by that page.
 class AdminScreen extends ConsumerStatefulWidget {
-  const AdminScreen({super.key});
+  const AdminScreen({super.key, this.page = '', this.onPage});
+
+  /// The page it shows by its name in the address; the first without one.
+  final String page;
+
+  /// The person went to another page.
+  final ValueChanged<String>? onPage;
 
   @override
   ConsumerState<AdminScreen> createState() => _AdminScreenState();
 }
 
 class _AdminScreenState extends ConsumerState<AdminScreen> {
-  int section = 0;
-  int page = 0;
+  late int section, page;
+
+  /// The section and the page in it that are called so.
+  static (int, int)? _find(bool Function(String label) called) => [
+    for (final (s, section) in adminSections.indexed)
+      for (final (p, page) in section.pages.indexed)
+        if (called(page.label)) (s, p),
+  ].firstOrNull;
+
+  void _follow() => _show(_find((label) => AppPaths.slug(label) == widget.page) ?? (0, 0));
+
+  void _show((int, int) at) {
+    section = at.$1;
+    page = at.$2;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _follow();
+  }
+
+  @override
+  void didUpdateWidget(AdminScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.page != old.page) _follow();
+  }
 
   AdminPage get current => adminSections[section].pages[page];
 
@@ -45,10 +77,8 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   }
 
   void select(int nextSection, int nextPage) {
-    setState(() {
-      section = nextSection;
-      page = nextPage;
-    });
+    setState(() => _show((nextSection, nextPage)));
+    widget.onPage?.call(AppPaths.slug(current.label));
   }
 
   static int _importCount(Object? value, String key) {
@@ -157,14 +187,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   }
 
   void navigateToLabel(String label) {
-    for (var s = 0; s < adminSections.length; s++) {
-      for (var p = 0; p < adminSections[s].pages.length; p++) {
-        if (adminSections[s].pages[p].label == label) {
-          select(s, p);
-          return;
-        }
-      }
-    }
+    if (_find((name) => name == label) case (final s, final p)) select(s, p);
   }
 
   Future<void> openSearch() async {

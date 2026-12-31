@@ -13,6 +13,7 @@ import '../../design/widgets/page_metrics.dart';
 import '../../design/widgets/page_parts.dart';
 import '../../design/widgets/row_parts.dart';
 import '../../design/widgets/sheet_body.dart';
+import '../navigation/app_paths.dart';
 import '../navigation/app_routes.dart';
 import 'music_cover.dart';
 import 'music_player.dart';
@@ -37,7 +38,7 @@ class _Queue extends ConsumerWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
-              onPressed: () => unawaited(AppRoutes.current.openMusicLibrary(context)),
+              onPressed: () => unawaited(AppRoutes.current.open(context, AppPaths.music)),
               icon: const Icon(AppIcons.music),
               label: Text(inlineText(context, 'All my music', 'همه موسیقی‌های من')),
             ),

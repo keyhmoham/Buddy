@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,7 +8,6 @@ import '../../../data/repositories/my_places.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/panel_header.dart';
@@ -15,31 +16,14 @@ import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/sheet_body.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/space.dart';
+import '../../../shared/navigation/app_routes.dart';
 import '../data/library_pins.dart';
 import 'tool_avatar.dart';
 
-/// Opens the widgets / windows library: a bottom sheet on phones, a
-/// full-height sheet stuck to the trailing edge on desktop. Tabs are one
-/// per workspace; each tab is a grid
-/// of that space's pinned desk widgets and windows.
-Future<void> showWidgetsLibrary(BuildContext context, {ValueChanged<String>? onOpenSpace}) {
-  return showFloatingPanel(
-    context,
-    _WidgetsLibraryPanel(onOpenSpace: onOpenSpace),
-    maxWidth: 980,
-    maxHeight: 760,
-    barrierLabel: context.l10n.closeWidgetsLibrary,
-  );
-}
-
-class _WidgetsLibraryPanel extends ConsumerWidget {
-  const _WidgetsLibraryPanel({this.onOpenSpace});
-  final ValueChanged<String>? onOpenSpace;
-
-  void _openSpace(BuildContext context, String name) {
-    Navigator.of(context).maybePop();
-    onOpenSpace?.call(name);
-  }
+/// The widgets and windows the person pinned: one tab per workspace, each a
+/// grid of what is pinned on that space's desk.
+class WidgetsLibrary extends ConsumerWidget {
+  const WidgetsLibrary({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -117,7 +101,11 @@ class _WidgetsLibraryPanel extends ConsumerWidget {
     }
     return TabBarView(
       children: [
-        for (final space in spaces) _SpacePins(space: space, onOpenSpace: () => _openSpace(context, space.name)),
+        for (final space in spaces)
+          _SpacePins(
+            space: space,
+            onOpenSpace: () => unawaited(AppRoutes.current.openSpace(context, id: space.id, name: space.name)),
+          ),
       ],
     );
   }

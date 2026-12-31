@@ -15,6 +15,7 @@ import '../../../../design/widgets/quiet_list.dart';
 import '../../../../design/widgets/settings_kit.dart';
 import '../../../../domain/models/profile.dart';
 import '../../../../domain/models/space.dart';
+import '../../../../shared/navigation/app_paths.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../../../../shared/profile/profile_commands.dart';
 import '../../../../shared/profile/profile_members.dart';
@@ -38,15 +39,9 @@ const leftSpace = 'left';
 /// A space: the same page for whoever looks at it, with what they may change.
 /// It is also the space's settings.
 class SpaceProfilePage extends ConsumerWidget {
-  const SpaceProfilePage({super.key, this.spaceId = '', this.name = '', this.onSearch, this.onChanged});
+  const SpaceProfilePage({super.key, this.spaceId = '', this.name = ''});
   final String spaceId;
   final String name;
-
-  /// Searches the space, where the page it was opened from can.
-  final VoidCallback? onSearch;
-
-  /// The space has another name, picture or room now.
-  final ValueChanged<SpaceProfile>? onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -74,10 +69,7 @@ class SpaceProfilePage extends ConsumerWidget {
         size: profileAvatarSize,
         subject: context.l10n.workspacePicture,
         enabled: model.canManage,
-        onChanged: (file) async {
-          await model.setAvatar(file);
-          _tell(model);
-        },
+        onChanged: model.setAvatar,
       ),
       name: s.name,
       nameKey: const ValueKey('group-title'),
@@ -95,7 +87,11 @@ class SpaceProfilePage extends ConsumerWidget {
             done: false,
             onTap: idle ? () => _join(context, model) : null,
           ),
-        if (model.isMember && onSearch != null) ProfileCommands.search(context, onSearch),
+        if (model.isMember)
+          ProfileCommands.search(
+            context,
+            () => unawaited(AppRoutes.current.open(context, AppPaths.find(space: s.id), known: s.name)),
+          ),
         ...own.mute,
         if (model.canManage) ProfileCommands.edit(context, idle ? () => _edit(context, model, s) : null),
         if (model.isMember) ProfileCommands.addPeople(context, idle ? () => _invite(context, model) : null),
@@ -185,8 +181,7 @@ class SpaceProfilePage extends ConsumerWidget {
           name: b.name,
           avatar: BotAvatar(bot: b, size: 44),
           role: l10n.agent,
-          onTap: () =>
-              unawaited(AppRoutes.current.openEntityProfile(context, section: 'Agents', title: b.name, id: b.id)),
+          onTap: () => unawaited(AppRoutes.current.open(context, AppPaths.agent(b.id), known: b.name)),
         ),
     ];
   }
@@ -263,19 +258,16 @@ class SpaceProfilePage extends ConsumerWidget {
 
   // ── what can be done ─────────────────────────────────────────────────────
 
-  void _tell(SpaceProfileModel model) => onChanged?.call(model.space!);
-
   void _openAccount(BuildContext context, String id, String handle) =>
-      unawaited(AppRoutes.current.openAccountProfile(context, accountId: id, handle: handle));
+      unawaited(AppRoutes.current.open(context, AppPaths.person(id), known: handle));
 
   void _openRoom(BuildContext context, WorkspaceRoom room) =>
-      unawaited(AppRoutes.current.openEntityProfile(context, section: 'Rooms', title: room.name, id: room.id));
+      unawaited(AppRoutes.current.open(context, AppPaths.room(room.id), known: room.name));
 
   Future<void> _join(BuildContext context, SpaceProfileModel model) {
     final l10n = context.l10n;
     return context.change(model, () async {
       await model.join();
-      _tell(model);
       return l10n.joined2(model.space!.name);
     }, failed: l10n.actionFailed);
   }
@@ -286,7 +278,6 @@ class SpaceProfilePage extends ConsumerWidget {
     final l10n = context.l10n;
     await context.change(model, () async {
       await model.edit(name: edit.name, description: edit.description, public: edit.public);
-      _tell(model);
       return l10n.saved;
     }, failed: l10n.saveFailed);
   }
@@ -306,7 +297,6 @@ class SpaceProfilePage extends ConsumerWidget {
     if (room == null || !context.mounted) return;
     await context.change(model, () async {
       await model.addRoom(room);
-      _tell(model);
       return null;
     }, failed: context.l10n.createRoomFailed);
   }
@@ -323,7 +313,6 @@ class SpaceProfilePage extends ConsumerWidget {
     if (!sure || !context.mounted) return;
     await context.change(model, () async {
       await model.deleteRoom(room);
-      _tell(model);
       return l10n.roomDeleted;
     }, failed: l10n.deleteFailed);
   }

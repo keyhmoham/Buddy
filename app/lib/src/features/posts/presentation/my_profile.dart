@@ -28,7 +28,10 @@ import 'my_profile_model.dart';
 /// The signed-in person's own profile, inside the settings: the same as
 /// everyone's, with what only they can do.
 class MyProfile extends ConsumerStatefulWidget {
-  const MyProfile({super.key});
+  const MyProfile({super.key, this.onEdited});
+
+  /// The person has another name or bio now.
+  final VoidCallback? onEdited;
 
   @override
   ConsumerState<MyProfile> createState() => _MyProfileState();
@@ -62,6 +65,7 @@ class _MyProfileState extends ConsumerState<MyProfile> {
     final l10n = context.l10n;
     await context.change(_model, () async {
       await _model.edit(displayName: edit.name, bio: edit.bio);
+      widget.onEdited?.call();
       return l10n.profileUpdated;
     }, failed: l10n.updateFailed);
   }

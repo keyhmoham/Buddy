@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tooti/src/app/app_shell.dart';
 import 'package:tooti/src/design/tokens/app_icons.dart';
 import 'package:tooti/src/design/widgets/floating_chat_header.dart';
 import 'package:tooti/src/domain/models/messenger.dart';
 import 'package:tooti/src/domain/models/messenger_login.dart';
-import 'package:tooti/src/features/chats/presentation/chats_page.dart';
 import 'package:tooti/src/features/chats/presentation/messenger_panel.dart';
 import 'package:tooti/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:tooti/src/features/messengers/presentation/network_mark.dart';
+import 'package:tooti/src/features/workspace/presentation/workspace_screen.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
@@ -56,7 +58,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final d = fakeDeps(messenger: api);
-    await tester.pumpWidget(d.wrap(themedHost(themePacks.first, dark, const MessengerPanel(embedded: true))));
+    await tester.pumpWidget(d.wrap(themedHost(themePacks.first, dark, const MessengerPanel())));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
   }
@@ -175,9 +177,7 @@ void main() {
             themePacks.first,
             false,
             Scaffold(
-              body: Navigator(
-                onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => const MessengerPanel(embedded: true)),
-              ),
+              body: Navigator(onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => const MessengerPanel())),
             ),
           ),
         ),
@@ -207,17 +207,11 @@ void main() {
     tester.view.physicalSize = const Size(1400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final d = fakeDeps(messenger: api);
-    final workspaces = <String>[];
-    await tester.pumpWidget(
-      d.wrap(
-        themedHost(
-          themePacks.first,
-          false,
-          ChatsPage(onOpenSpaceRoom: (id, name, room, roomId) => workspaces.add(id), onOpenWorkspace: workspaces.add),
-        ),
-      ),
-    );
+    SharedPreferences.setMockInitialValues({});
+    final d = fakeDeps(messenger: api)..signIn();
+    await tester.pumpWidget(d.app);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.descendant(of: find.byType(AppRail), matching: find.text('Chats')));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Select a chat'), findsOneWidget);
@@ -245,7 +239,7 @@ void main() {
     await tester.tap(find.text('general').last);
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(workspaces, isEmpty, reason: 'a messenger server is not a Decillion workspace');
+    expect(find.byType(WorkspaceScreen), findsNothing, reason: 'a messenger server is not a Decillion workspace');
     expect(
       find.descendant(of: find.byType(BridgedRoomPage), matching: find.text('general')),
       findsWidgets,

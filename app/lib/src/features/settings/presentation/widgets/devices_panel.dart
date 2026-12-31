@@ -10,16 +10,12 @@ import '../../../../data/providers.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_form.dart';
 import '../../../../design/widgets/app_tag.dart';
-import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/panel_header.dart';
 import '../../../../design/widgets/panel_scaffold.dart';
 import '../../../../design/widgets/quiet_list.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/settings_kit.dart';
 import '../../../../design/widgets/settings_read.dart';
-
-/// Settings → Active sessions: every place this account is signed in.
-Future<void> showDevicesPanel(BuildContext context) => showFloatingPanel(context, const DevicesPanel(), maxWidth: 560);
 
 /// Where the person is signed in. This device says what it is first, so that
 /// the others see its name.

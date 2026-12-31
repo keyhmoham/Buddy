@@ -66,34 +66,75 @@ Future<T?> showAdaptiveSheet<T>(
   bool isDismissible = true,
   Color? barrierColor,
   double maxWidth = double.infinity,
-}) => showModalBottomSheet<T>(
-  context: context,
+}) {
   // A sheet belongs to the whole screen, never to the pane or tab that opened
   // it, so it goes on the root navigator.
-  useRootNavigator: true,
-  backgroundColor: Colors.transparent,
-  elevation: 0,
-  showDragHandle: false,
-  isScrollControlled: true,
-  // The sheet handles the status bar itself: it needs the full height to
-  // reach the top edge.
-  useSafeArea: false,
-  // Dragging is the sheet's own (it has three resting places).
-  enableDrag: false,
-  isDismissible: isDismissible,
-  barrierColor: barrierColor,
-  constraints: BoxConstraints(maxWidth: maxWidth),
-  builder: (_) => AdaptiveSheet(
-    body: body,
-    surface: surface,
-    handle: handle,
-    cornerRadius: cornerRadius,
-    initialExtent: initialExtent,
-    alwaysExpandable: alwaysExpandable,
-    dragFromContent: dragFromContent,
-    aboveKeyboard: aboveKeyboard,
-  ),
-);
+  final navigator = Navigator.of(context, rootNavigator: true);
+  return navigator.push(
+    adaptiveSheetRoute<T>(
+      context,
+      themes: InheritedTheme.capture(from: context, to: navigator.context),
+      body: body,
+      surface: surface,
+      handle: handle,
+      cornerRadius: cornerRadius,
+      initialExtent: initialExtent,
+      alwaysExpandable: alwaysExpandable,
+      dragFromContent: dragFromContent,
+      aboveKeyboard: aboveKeyboard,
+      isDismissible: isDismissible,
+      barrierColor: barrierColor,
+      maxWidth: maxWidth,
+    ),
+  );
+}
+
+/// The route of [showAdaptiveSheet], for a page that is one ([settings]).
+Route<T> adaptiveSheetRoute<T>(
+  BuildContext context, {
+  required Widget body,
+  required SheetSurfaceBuilder surface,
+  RouteSettings? settings,
+  CapturedThemes? themes,
+  Widget? handle,
+  double cornerRadius = 28,
+  double initialExtent = 1,
+  bool alwaysExpandable = false,
+  bool dragFromContent = true,
+  bool aboveKeyboard = false,
+  bool isDismissible = true,
+  Color? barrierColor,
+  double maxWidth = double.infinity,
+}) {
+  final words = MaterialLocalizations.of(context);
+  return ModalBottomSheetRoute<T>(
+    settings: settings,
+    capturedThemes: themes,
+    barrierLabel: words.scrimLabel,
+    barrierOnTapHint: words.scrimOnTapHint(words.bottomSheetLabel),
+    modalBarrierColor: barrierColor ?? Theme.of(context).bottomSheetTheme.modalBarrierColor,
+    backgroundColor: Colors.transparent,
+    elevation: 0,
+    showDragHandle: false,
+    isScrollControlled: true,
+    // Dragging is the sheet's own (it has three resting places).
+    enableDrag: false,
+    isDismissible: isDismissible,
+    constraints: BoxConstraints(maxWidth: maxWidth),
+    // It handles the status bar itself: it needs the full height to reach the
+    // top edge.
+    builder: (_) => AdaptiveSheet(
+      body: body,
+      surface: surface,
+      handle: handle,
+      cornerRadius: cornerRadius,
+      initialExtent: initialExtent,
+      alwaysExpandable: alwaysExpandable,
+      dragFromContent: dragFromContent,
+      aboveKeyboard: aboveKeyboard,
+    ),
+  );
+}
 
 class AdaptiveSheet extends StatefulWidget {
   const AdaptiveSheet({

@@ -38,8 +38,8 @@ mixin _RoomChatPeople on _RoomChatBase {
       final agent = _agentBotOf(m);
       unawaited(
         agent != null
-            ? AppRoutes.current.openEntityProfile(context, section: 'Agents', title: agent.name, id: agent.id)
-            : AppRoutes.current.openAccountProfile(context, accountId: m.senderId, handle: _senderOf(m).name),
+            ? AppRoutes.current.open(context, AppPaths.agent(agent.id), known: agent.name)
+            : AppRoutes.current.open(context, AppPaths.person(m.senderId), known: _senderOf(m).name),
       );
     };
   }

@@ -254,7 +254,10 @@ void main() {
       // Made again with what they are built on.
       'messengerPluginsProvider', 'pictureProvider', 'decillionLookProvider',
       // Of the device, or the same for everyone.
-      'callMediaProvider', 'hostAgentProvider', 'clipMutedProvider',
+      'callMediaProvider', 'hostAgentProvider', 'clipMutedProvider', 'openOverlaysProvider',
+      'browserHistoryProvider',
+      // Follows the session by itself: someone who signs out is led to the sign-in page.
+      'routerProvider',
     }, reason: 'ref.watch(accountIdProvider), or autoDispose');
   });
 
@@ -303,7 +306,6 @@ void main() {
         'data/repositories/agent_overlay_repository.dart',
         'data/repositories/messenger_repository/state.dart',
         // One page, or one window, makes it, owns it and ends it.
-        'app/app_shell.dart',
         'features/conversation/presentation/widgets/room_chat_chrome.dart',
         'features/desk/presentation/desk_controller.dart',
         'features/explore/presentation/explore_search.dart',

@@ -233,6 +233,7 @@ abstract final class BackendCapabilities {
       'post_delete',
       'post_feed',
       'post_get',
+      'post_get',
       'post_like',
       'post_report',
       'post_search',

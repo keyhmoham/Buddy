@@ -11,10 +11,11 @@ import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../domain/models/bot.dart';
+import '../../../shared/navigation/app_paths.dart';
+import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
 import '../../../shared/widgets/bot_picker.dart';
-import 'profile/entity_profile.dart';
 import 'workspace.dart';
 
 /// The picture of a [LibraryCard].
@@ -168,7 +169,13 @@ class LibraryRoomCard extends StatelessWidget {
           _CardButton(
             icon: AppIcons.info,
             tooltip: context.l10n.roomProfile,
-            onPressed: () => unawaited(openEntityProfile(context, section: 'Rooms', title: name, spaceId: spaceId)),
+            onPressed: () => unawaited(
+              AppRoutes.current.open(
+                context,
+                AppPaths.room('', name: name, space: spaceId),
+                known: name,
+              ),
+            ),
           ),
       ],
     );
@@ -186,8 +193,7 @@ class LibraryBotCard extends StatelessWidget {
     title: bot.name,
     leading: BotAvatar(bot: bot, size: _pictureSize),
     subtitle: '${bot.kind} · ${bot.vmType} · ${bot.status}',
-    onTap: () =>
-        unawaited(openEntityProfile(context, section: 'Agents', title: bot.name, id: bot.id, spaceId: spaceId)),
+    onTap: () => unawaited(AppRoutes.current.open(context, AppPaths.agent(bot.id, space: spaceId), known: bot.name)),
     buttons: [
       if (onRemove != null)
         _CardButton(icon: AppIcons.close, tooltip: context.l10n.removeFromWorkspace, onPressed: onRemove!),

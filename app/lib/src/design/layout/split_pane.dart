@@ -23,6 +23,7 @@ class SplitPane extends StatefulWidget {
     super.key,
     required this.main,
     required this.side,
+    this.total,
     required this.storageKey,
     required this.defaultSideWidth,
     this.sideLabel = 'panel',
@@ -37,8 +38,14 @@ class SplitPane extends StatefulWidget {
   /// The pane that takes whatever the side pane leaves.
   final Widget main;
 
-  /// The pane with the adjustable width. Give it no width of its own.
-  final Widget side;
+  /// The pane with the adjustable width. Give it no width of its own. Without
+  /// one, [main] has all the room, and stays as it is when one comes.
+  final Widget? side;
+
+  /// How wide both are together, where that is known: the panes are then built
+  /// with the page and not while it is laid out, so that a page can be moved
+  /// here from another part of the app.
+  final double? total;
 
   /// Names this pair in [PaneLayout]; its width, side and visibility are
   /// remembered under it.
@@ -113,122 +120,136 @@ class SplitPaneState extends State<SplitPane> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _layout,
-    builder: (context, _) => LayoutBuilder(
-      builder: (context, box) {
-        final total = box.maxWidth;
-        final hidden = widget.collapsible && _layout.hidden(widget.storageKey);
-        final swapped = widget.swappable && _layout.swapped(widget.storageKey);
-        final leading = widget.sideLeading != swapped;
-        // A hidden pane is still laid out at the width it will come back at,
-        // so its content never squeezes while it is away.
-        final side = _sideWidth(total);
-        final quiet = !_near;
+    builder: (context, _) => switch (widget.total) {
+      final total? => _panes(context, total),
+      null => LayoutBuilder(builder: (context, box) => _panes(context, box.maxWidth)),
+    },
+  );
 
-        // Both panes are always children of one Stack, in a fixed order, so
-        // moving or hiding either keeps its State.
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            PositionedDirectional(
-              key: const ValueKey('split-main'),
-              top: 0,
-              bottom: 0,
-              start: leading && !hidden ? side + _line : 0,
-              end: !leading && !hidden ? side + _line : 0,
-              child: widget.main,
-            ),
-            PositionedDirectional(
-              key: const ValueKey('split-side'),
-              top: 0,
-              bottom: 0,
-              start: leading ? 0 : null,
-              end: leading ? null : 0,
-              width: hidden ? 0 : side,
-              child: ExcludeFocus(
-                excluding: hidden,
-                child: Visibility(
-                  visible: !hidden,
-                  maintainState: true,
-                  child: OverflowBox(
-                    alignment: leading ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
-                    minWidth: side,
-                    maxWidth: side,
-                    child: SizedBox(width: side, child: widget.side),
-                  ),
-                ),
+  Widget _panes(BuildContext context, double total) {
+    final hidden = widget.collapsible && _layout.hidden(widget.storageKey);
+    final swapped = widget.swappable && _layout.swapped(widget.storageKey);
+    final leading = widget.sideLeading != swapped;
+    // A hidden pane is still laid out at the width it will come back at,
+    // so its content never squeezes while it is away.
+    final side = _sideWidth(total);
+    final quiet = !_near;
+    final sidePane = widget.side;
+    if (sidePane == null) {
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          PositionedDirectional(
+            key: const ValueKey('split-main'),
+            top: 0,
+            bottom: 0,
+            start: 0,
+            end: 0,
+            child: widget.main,
+          ),
+        ],
+      );
+    }
+
+    // Both panes are always children of one Stack, in a fixed order, so
+    // moving or hiding either keeps its State.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        PositionedDirectional(
+          key: const ValueKey('split-main'),
+          top: 0,
+          bottom: 0,
+          start: leading && !hidden ? side + _line : 0,
+          end: !leading && !hidden ? side + _line : 0,
+          child: widget.main,
+        ),
+        PositionedDirectional(
+          key: const ValueKey('split-side'),
+          top: 0,
+          bottom: 0,
+          start: leading ? 0 : null,
+          end: leading ? null : 0,
+          width: hidden ? 0 : side,
+          child: ExcludeFocus(
+            excluding: hidden,
+            child: Visibility(
+              visible: !hidden,
+              maintainState: true,
+              child: OverflowBox(
+                alignment: leading ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+                minWidth: side,
+                maxWidth: side,
+                child: SizedBox(width: side, child: sidePane),
               ),
             ),
-            if (hidden)
-              RevealTab(
-                key: const ValueKey('split-reveal'),
-                leading: leading,
-                label: widget.sideLabel,
-                onPressed: () => _layout.setFlag('${widget.storageKey}.hidden', false),
-              )
-            else
-              PositionedDirectional(
-                key: const ValueKey('split-handle'),
-                top: 0,
-                bottom: 0,
-                start: leading ? side + _line / 2 - _grab / 2 : total - side - _line / 2 - _grab / 2,
-                width: _grab,
-                child: Seam(
-                  quiet: quiet,
-                  onNear: _setNear,
-                  onTap: () => _setNear(!_near),
-                  label: widget.sideLabel,
-                  value: side,
-                  sideLeading: leading,
-                  onDragStart: () => _dragWidth = _sideWidth(total),
-                  onDrag: (dx) {
-                    _dragWidth += leading ? dx : -dx;
-                    _setWidth(total, _dragWidth);
-                  },
-                  onDragEnd: () => _layout.save(),
-                  onNudge: (delta) => _setWidth(total, _sideWidth(total) + delta, save: true),
-                  onReset: () => _layout.setWidth(_widthKey, null),
-                ),
-              ),
-            if (!hidden && (widget.swappable || widget.collapsible))
-              PositionedDirectional(
-                key: const ValueKey('split-actions'),
-                top: 0,
-                bottom: 0,
-                start: leading
-                    ? side + _line / 2 - SeamButton.size / 2
-                    : total - side - _line / 2 - SeamButton.size / 2,
-                width: SeamButton.size,
-                child: IgnorePointer(
-                  ignoring: quiet,
-                  child: AnimatedOpacity(
-                    duration: context.motion(120),
-                    opacity: quiet ? 0 : 1,
-                    child: Center(
-                      child: MouseRegion(
-                        hitTestBehavior: HitTestBehavior.deferToChild,
-                        onEnter: (_) => _setNear(true),
-                        onExit: (_) => _setNear(false),
-                        child: SeamActions(
-                          sideLeading: leading,
-                          label: widget.sideLabel,
-                          onHide: widget.collapsible
-                              ? () {
-                                  _near = false;
-                                  _layout.setFlag('${widget.storageKey}.hidden', true);
-                                }
-                              : null,
-                          onSwap: widget.swappable
-                              ? () => _layout.setFlag('${widget.storageKey}.swapped', !swapped)
-                              : null,
-                        ),
-                      ),
+          ),
+        ),
+        if (hidden)
+          RevealTab(
+            key: const ValueKey('split-reveal'),
+            leading: leading,
+            label: widget.sideLabel,
+            onPressed: () => _layout.setFlag('${widget.storageKey}.hidden', false),
+          )
+        else
+          PositionedDirectional(
+            key: const ValueKey('split-handle'),
+            top: 0,
+            bottom: 0,
+            start: leading ? side + _line / 2 - _grab / 2 : total - side - _line / 2 - _grab / 2,
+            width: _grab,
+            child: Seam(
+              quiet: quiet,
+              onNear: _setNear,
+              onTap: () => _setNear(!_near),
+              label: widget.sideLabel,
+              value: side,
+              sideLeading: leading,
+              onDragStart: () => _dragWidth = _sideWidth(total),
+              onDrag: (dx) {
+                _dragWidth += leading ? dx : -dx;
+                _setWidth(total, _dragWidth);
+              },
+              onDragEnd: () => _layout.save(),
+              onNudge: (delta) => _setWidth(total, _sideWidth(total) + delta, save: true),
+              onReset: () => _layout.setWidth(_widthKey, null),
+            ),
+          ),
+        if (!hidden && (widget.swappable || widget.collapsible))
+          PositionedDirectional(
+            key: const ValueKey('split-actions'),
+            top: 0,
+            bottom: 0,
+            start: leading ? side + _line / 2 - SeamButton.size / 2 : total - side - _line / 2 - SeamButton.size / 2,
+            width: SeamButton.size,
+            child: IgnorePointer(
+              ignoring: quiet,
+              child: AnimatedOpacity(
+                duration: context.motion(120),
+                opacity: quiet ? 0 : 1,
+                child: Center(
+                  child: MouseRegion(
+                    hitTestBehavior: HitTestBehavior.deferToChild,
+                    onEnter: (_) => _setNear(true),
+                    onExit: (_) => _setNear(false),
+                    child: SeamActions(
+                      sideLeading: leading,
+                      label: widget.sideLabel,
+                      onHide: widget.collapsible
+                          ? () {
+                              _near = false;
+                              _layout.setFlag('${widget.storageKey}.hidden', true);
+                            }
+                          : null,
+                      onSwap: widget.swappable ? () => _layout.setFlag('${widget.storageKey}.swapped', !swapped) : null,
                     ),
                   ),
                 ),
               ),
-          ],
-        );
-      },
-    ),
-  );
+            ),
+          ),
+      ],
+    );
+  }
 }

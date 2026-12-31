@@ -4,7 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tooti/src/domain/models/post.dart';
 import 'package:tooti/src/features/posts/domain/feed_post_mapper.dart';
 import 'package:tooti/src/features/posts/presentation/comments_sheet.dart';
-import 'package:tooti/src/features/workspace/presentation/workspace_explore.dart';
+import 'package:tooti/src/shared/navigation/app_paths.dart';
+import 'package:tooti/src/shared/navigation/app_routes.dart';
 
 import '../fake_tooti_service.dart';
 import '../support/test_app.dart';
@@ -60,7 +61,11 @@ void main() {
   testWidgets('a post found by search', (tester) async {
     await _open(
       tester,
-      (c) => showExplorePost(c, _post('post-post-post-1', List.filled(60, 'A paragraph.').join('\n\n'))),
+      (c) => AppRoutes.current.open(
+        c,
+        AppPaths.post('post-post-post-1'),
+        known: _post('post-post-post-1', List.filled(60, 'A paragraph.').join('\n\n')),
+      ),
     );
     expect(close.hitTestable(), findsOneWidget);
     await _swipe(tester, -400);

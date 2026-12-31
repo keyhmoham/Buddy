@@ -74,7 +74,7 @@ Future<void> openWorkspacePage(BuildContext context, String page, {required Stri
     case WorkspacePageTarget.desk:
       await DeskScope.maybeOf(context)!.openPage(page, title: title);
     case WorkspacePageTarget.screen:
-      await Navigator.of(context).push(
+      await Navigator.of(context, rootNavigator: true).push(
         MaterialPageRoute<void>(
           builder: (_) => ProxyWebView(title: title, page: page),
         ),

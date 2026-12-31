@@ -19,8 +19,6 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/widgets/action_list.dart';
 import '../../../design/widgets/app_menu.dart';
-import '../../../design/widgets/app_sheet.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
@@ -30,6 +28,8 @@ import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/messenger.dart' show BridgedChat;
 import '../../../domain/models/messenger_find.dart' show Places;
 import '../../../domain/models/space.dart';
+import '../../../shared/navigation/app_paths.dart';
+import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/widgets/create_workspace.dart';
 import '../../messengers/data/place_reads.dart';
 import '../../messengers/presentation/bridged_summary.dart';
@@ -39,14 +39,11 @@ import '../../messengers/presentation/network_badges.dart';
 import '../../messengers/presentation/network_mark.dart';
 import '../../messengers/presentation/new_messenger_chat.dart';
 import '../../messengers/presentation/stories/stories_row.dart';
-import '../../settings/presentation/profile_menu.dart' show openMessengerSettings;
 import 'chat_list_entries.dart';
 import 'chat_list_tiles.dart';
-import 'chat_page.dart';
 import 'messenger_chrome.dart';
 import 'new_chat_page.dart';
 import 'requests.dart';
-import 'requests_panel.dart';
 
 part 'messenger_panel/actions.dart';
 part 'messenger_panel/filtering.dart';
@@ -54,46 +51,15 @@ part 'messenger_panel/loading.dart';
 part 'messenger_panel/rows.dart';
 part 'messenger_panel/state.dart';
 
-/// Opens the messenger: a bottom sheet on phones, a full-height sheet stuck
-/// to the trailing edge on wider screens.
-Future<void> showMessenger(BuildContext context) =>
-    showFloatingPanel(context, const MessengerPanel(), maxWidth: 760, barrierLabel: context.l10n.closeMessages);
-
 /// Every conversation of the account in one place, like a messenger: direct
 /// chats with people and agents, and one row per project. A project's rooms
-/// stay folded under that row until it is expanded. From the home chats list,
-/// each room opens that room in its workspace. Elsewhere, a room still opens
-/// as a chat.
+/// stay folded under that row until it is expanded. A row leads to the address
+/// of its chat, or of its room in its space.
 ///
-/// With [embedded] the list is a home-shell tab (no close control); the
-/// sheet/dialog form still uses [showMessenger]. The sheet owns the glass
-/// ([AppSheetScope]); this panel's body stays transparent.
 /// With [dense] chrome and rows shrink for a narrow desktop rail — not for
 /// the full-width mobile chats tab.
-class MessengerPanel extends ConsumerStatefulWidget {
-  const MessengerPanel({
-    super.key,
-    this.embedded = false,
-    this.dense = false,
-    this.topContentInset = 0,
-    this.bell,
-    this.ownNavigator = true,
-    this.onOpenSpaceRoom,
-    this.onOpenWorkspace,
-    this.onSelect,
-  });
-
-  /// Home-shell tab: no close button.
-  final bool embedded;
-
-  /// Whether the panel hosts a navigator of its own, so the pages it opens (new
-  /// chat, new group) slide in over the list *inside* the panel. That is right
-  /// for the floating messenger and for the desktop list pane, which must not
-  /// cover what is around them. It is wrong for the phone Chats tab: the home
-  /// screen draws its app bar and tab pill over the tab bodies, so a page
-  /// hosted inside the tab sits below them and they float over it. With `false`
-  /// the panel opens everything on the app's navigator, above the whole home.
-  final bool ownNavigator;
+class MessengerPanel extends StatelessWidget {
+  const MessengerPanel({super.key, this.dense = false, this.topContentInset = 0, this.bell});
 
   /// Narrow desktop rail sizing; leave false on the mobile chats tab.
   final bool dense;
@@ -105,137 +71,23 @@ class MessengerPanel extends ConsumerStatefulWidget {
   /// The way to the notifications, among the buttons of the title.
   final Widget? bell;
 
-  /// Opens a project's room on the workspace page (its desk, chat, and the
-  /// rest). Set on the home chats list. When null, a room still opens as a
-  /// chat — the floating messenger. [spaceId] is preferred for loading rooms.
-  final void Function(String spaceId, String spaceName, String roomName, String roomId)? onOpenSpaceRoom;
-
-  /// Opens a newly created space on the workspace page (same as picking it
-  /// in the workspace switcher). Set on the home chats list.
-  final ValueChanged<String>? onOpenWorkspace;
-
-  /// Desktop list-detail: selecting a chat fills the detail pane instead of
-  /// pushing a route or opening the workspace.
-  final ValueChanged<ChatSummary>? onSelect;
-
   @override
-  ConsumerState<MessengerPanel> createState() => _MessengerPanelState();
-}
-
-class _MessengerPanelState extends ConsumerState<MessengerPanel> {
-  final _navigator = GlobalKey<NavigatorState>();
-  late final _depth = _DepthObserver(() {
-    if (mounted) setState(() {});
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (!widget.ownNavigator) {
-      // No navigator here: whatever the list opens goes to the app's own, over
-      // the whole screen. The messenger still keeps its snack bars to itself.
-      return ScaffoldMessenger(
-        child: _ChatList(
-          embedded: widget.embedded,
-          dense: widget.dense,
-          topContentInset: widget.topContentInset,
-          bell: widget.bell,
-          onOpenSpaceRoom: widget.onOpenSpaceRoom,
-          onOpenWorkspace: widget.onOpenWorkspace,
-          onSelect: widget.onSelect,
-        ),
-      );
-    }
-    // The list and the chats share the panel: a chat slides in over the list
-    // and back (or the system back gesture) returns to it. On the list, back
-    // closes the panel as usual (unless this is an embedded home tab).
-    final inChat = _depth.depth > 1;
-    return PopScope(
-      canPop: !inChat,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _navigator.currentState?.maybePop();
-      },
-      child: ScaffoldMessenger(
-        child: Navigator(
-          key: _navigator,
-          observers: [_depth],
-          onGenerateRoute: (_) {
-            final list = _ChatList(
-              embedded: widget.embedded,
-              dense: widget.dense,
-              topContentInset: widget.topContentInset,
-              bell: widget.bell,
-              onOpenSpaceRoom: widget.onOpenSpaceRoom,
-              onOpenWorkspace: widget.onOpenWorkspace,
-              onSelect: widget.onSelect,
-              onClose: widget.embedded ? null : () => Navigator.of(context).pop(),
-            );
-            // Embedded home tab: transparent route so the page glow shows.
-            if (widget.embedded) {
-              return PageRouteBuilder<void>(opaque: false, pageBuilder: (_, _, _) => list);
-            }
-            return MaterialPageRoute<void>(builder: (_) => list);
-          },
-        ),
-      ),
-    );
-  }
-}
-
-/// Counts the routes of the messenger's own navigator.
-class _DepthObserver extends NavigatorObserver {
-  _DepthObserver(this.onChange);
-  final VoidCallback onChange;
-  int depth = 0;
-
-  void _set(int value) {
-    depth = value;
-    // Navigator callbacks can arrive mid-build; rebuild after the frame.
-    WidgetsBinding.instance.addPostFrameCallback((_) => onChange());
-  }
-
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _set(depth + 1);
-
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _set(depth - 1);
-
-  @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => _set(depth - 1);
+  Widget build(BuildContext context) => ScaffoldMessenger(
+    child: _ChatList(dense: dense, topContentInset: topContentInset, bell: bell),
+  );
 }
 
 class _ChatList extends ConsumerStatefulWidget {
-  const _ChatList({
-    this.onClose,
-    this.embedded = false,
-    this.dense = false,
-    this.topContentInset = 0,
-    this.bell,
-    this.onOpenSpaceRoom,
-    this.onOpenWorkspace,
-    this.onSelect,
-  });
+  const _ChatList({this.dense = false, this.topContentInset = 0, this.bell});
 
   /// See [MessengerPanel.bell].
   final Widget? bell;
-
-  /// Null when the list is an embedded home tab (no close control).
-  final VoidCallback? onClose;
-  final bool embedded;
 
   /// Compact chrome for a desktop side rail.
   final bool dense;
 
   /// See [MessengerPanel.topContentInset].
   final double topContentInset;
-
-  /// See [MessengerPanel.onOpenSpaceRoom].
-  final void Function(String spaceId, String spaceName, String roomName, String roomId)? onOpenSpaceRoom;
-
-  /// See [MessengerPanel.onOpenWorkspace].
-  final ValueChanged<String>? onOpenWorkspace;
-
-  /// See [MessengerPanel.onSelect].
-  final ValueChanged<ChatSummary>? onSelect;
 
   @override
   ConsumerState<_ChatList> createState() => _ChatListState();
@@ -274,16 +126,14 @@ class _ChatListState extends _ChatListBase with _ChatListLoading, _ChatListActio
     final requests = ref.watch(requestsProvider).value?.length ?? 0;
     final d = _d;
     final shown = d.shown;
-    // Phone chats tab, and the messenger in a sheet: header, search, filters, and rows share one scroll.
-    // The desktop rail and the docked messenger keep that chrome fixed and
-    // scroll only the list.
+    // Phone chats tab: header, search, filters, and rows share one scroll.
     // Beside a chat (the desktop split) the header and search stay put and only the list scrolls.
     final size = MediaQuery.sizeOf(context);
     final beside = size.width >= 720 && !AppHeightClass.fromHeight(size.height).isCompact;
-    final pageScroll = !dense && !beside && (widget.embedded || AppSheetScope.inBottomSheetOf(context));
+    final pageScroll = !dense && !beside;
     final top = context.metrics.barTop + widget.topContentInset;
     // Phone chats tab: clear the floating tab pill.
-    final listBottom = pageScroll && widget.embedded ? 90 + MediaQuery.viewPaddingOf(context).bottom : 24.0;
+    final listBottom = pageScroll ? 90 + MediaQuery.viewPaddingOf(context).bottom : 24.0;
     // A brand new account: nothing to list, so the messengers to connect take the place of the list,
     // and the search, badges and filter tabs (which have nothing to work on) go.
     final repo = ref.watch(messengersProvider);
@@ -312,7 +162,7 @@ class _ChatListState extends _ChatListBase with _ChatListLoading, _ChatListActio
     // They lead the list, and go when the person looks for something in it. A narrow rail has no room for them.
     final stories = dense || connectHome || _query.isNotEmpty ? null : const StoriesRow();
     final chrome = MessengerChrome(
-      title: widget.embedded ? context.l10n.chats : context.l10n.messages,
+      title: context.l10n.chats,
       search: _search,
       onSearchChanged: _searchChanged,
       onClearSearch: () => setState(() {
@@ -328,11 +178,10 @@ class _ChatListState extends _ChatListBase with _ChatListLoading, _ChatListActio
       // Where only the list scrolls they are part of it, so that they leave the room to the chats.
       stories: pageScroll ? stories : null,
       onCompose: _composeMenu,
-      onClose: widget.onClose,
       bare: connectHome,
-      onConnect: widget.embedded && !connectHome ? () => unawaited(openMessengerSettings(context)) : null,
+      onConnect: connectHome ? null : () => unawaited(AppRoutes.current.open(context, AppPaths.messengers)),
       requests: requests,
-      onRequests: requests == 0 ? null : () => unawaited(showRequestsPanel(context)),
+      onRequests: requests == 0 ? null : () => unawaited(AppRoutes.current.open(context, AppPaths.requests)),
     );
     final networks = connectHome ? null : _networkFilter();
     final syncNotice = _syncNotice();

@@ -5,7 +5,8 @@ import 'package:tooti/src/domain/models/bot.dart';
 import 'package:tooti/src/domain/models/room_message.dart';
 import 'package:tooti/src/features/chats/presentation/chat_page.dart';
 import 'package:tooti/src/features/conversation/presentation/widgets/room_chat.dart';
-import 'package:tooti/src/features/workspace/presentation/workspace_entry.dart' as entry;
+import 'package:tooti/src/shared/navigation/app_paths.dart';
+import 'package:tooti/src/shared/navigation/app_routes.dart';
 
 import '../../fake_tooti_service.dart';
 import '../../support/test_app.dart';
@@ -38,7 +39,7 @@ void main() {
             lang: lang,
             Builder(
               builder: (c) => TextButton(
-                onPressed: () => entry.showAccountProfile(c, accountId: maya, handle: 'maya'),
+                onPressed: () => AppRoutes.current.open(c, AppPaths.person(maya), known: 'maya'),
                 child: const Text('open'),
               ),
             ),

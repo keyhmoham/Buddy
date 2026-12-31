@@ -18,6 +18,7 @@ mixin _MessengerConversation on _MessengerBase {
   /// What is known of a chat that is only being looked at; null for any other.
   Visit? visitOf(String chatId) => chats.any((c) => c.id == chatId) ? null : _visited[chatId];
 
+  @override
   void visit(Visit v) {
     _visited[v.chat.id] = v;
     _notify();
@@ -25,7 +26,9 @@ mixin _MessengerConversation on _MessengerBase {
 
   /// Ends a visit: what was read of the chat goes with it unless it is one of the person's chats now.
   void endVisit(String chatId) {
-    if (_visited.remove(chatId) == null || chats.any((c) => c.id == chatId)) return;
+    final visit = _visited.remove(chatId);
+    if (visit == null || chats.any((c) => c.id == chatId)) return;
+    visit.onLeft?.call();
     for (final kept in [_messages, _older, _openErrors, _bots, _goTo]) {
       kept.remove(chatId);
     }

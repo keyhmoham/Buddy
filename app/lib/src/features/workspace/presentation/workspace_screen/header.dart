@@ -79,7 +79,7 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
       leading: IconButton(
         tooltip: context.l10n.back,
         visualDensity: VisualDensity.compact,
-        onPressed: widget.onBackToFeed == null ? _does.goHome : _leaveToFeed,
+        onPressed: widget.onLeave == null ? _does.goHome : _leaveToFeed,
         icon: const Icon(AppIcons.chevronBack),
       ),
       avatarBuilder: (size) => AppAvatar(name.isEmpty ? 'S' : name, size: size, image: image),
@@ -106,7 +106,7 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
           handle: account.session?.handle ?? '',
           accountId: account.accountId,
           avatar: ref.read(tootiServiceProvider).avatarImage(account.avatar),
-          onBackToFeed: widget.onBackToFeed == null ? null : _leaveToFeed,
+          onBackToFeed: widget.onLeave == null ? null : _leaveToFeed,
           onGoHome: _does.goHome,
           menuActions: _open.room == null ? const [] : _roomMenu(context),
           onOpenLibrary: compact
@@ -121,24 +121,14 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
 
   @override
   void _search(BuildContext context) =>
-      _sheet(context, SearchPanel(workspace: _open.name, spaceId: _open.spaceId), maxWidth: 920);
-
-  void _sheet(BuildContext context, Widget child, {double maxWidth = 1180}) =>
-      showFloatingPanel(context, child, maxWidth: maxWidth);
+      unawaited(AppRoutes.current.open(context, AppPaths.find(space: _open.spaceId), known: _open.name));
 
   @override
   Future<void> _openSpaceProfile() async {
     final space = _open.space;
     if (space == null) return;
-    final closed = await openProfile<String>(
-      context,
-      (_) => SpaceProfilePage(
-        spaceId: space.id,
-        name: space.name,
-        onSearch: () => _search(context),
-        onChanged: (_) => _does.loadSpace(),
-      ),
-    );
-    if (closed == leftSpace && mounted) await switchWorkspace('');
+    final closed = await AppRoutes.current.open(context, AppPaths.spaceProfile(space.id), known: space.name);
+    if (!mounted) return;
+    closed == leftSpace ? AppRoutes.current.go(context, AppPaths.chats) : await _does.loadSpace();
   }
 }

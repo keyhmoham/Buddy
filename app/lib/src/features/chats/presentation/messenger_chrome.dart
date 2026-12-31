@@ -28,7 +28,6 @@ class MessengerChrome extends StatelessWidget {
     required this.filterCounts,
     this.bell,
     this.stories,
-    this.onClose,
     this.requests = 0,
     this.onRequests,
     this.onConnect,
@@ -56,7 +55,6 @@ class MessengerChrome extends StatelessWidget {
   final int filterIndex;
   final ValueChanged<int> onFilter;
   final Future<void> Function(BuildContext fabContext) onCompose;
-  final VoidCallback? onClose;
   final int requests;
   final VoidCallback? onRequests;
 
@@ -85,7 +83,6 @@ class MessengerChrome extends StatelessWidget {
                 onPressed: () => onCompose(buttonContext),
               ),
             ),
-            if (onClose != null) RoundAction(icon: AppIcons.close, tooltip: context.l10n.close, onPressed: onClose),
           ],
         ),
         if (!bare) ...[

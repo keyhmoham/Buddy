@@ -129,7 +129,7 @@ class _PlatformsState extends DeveloperPageState<Platforms> {
       return;
     }
     final title = '${frontend['title']}';
-    await Navigator.of(context).push(
+    await Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
         builder: (context) => Scaffold(
           appBar: PageAppBar(title: Text(title)),

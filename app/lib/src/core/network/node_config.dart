@@ -30,3 +30,7 @@ String? resolvePaymentsBaseUrl({String configured = kPaymentsBaseUrl}) {
   if (raw.isEmpty || raw == 'same-origin') return kIsWeb ? Uri.base.origin : null;
   return raw.replaceAll(RegExp(r'/+$'), '');
 }
+
+/// Where this app itself is, without the page that is open in it: in the
+/// browser the address of the window names that page too.
+Uri get appBase => kIsWeb ? Uri.base.resolve('/') : Uri.base;

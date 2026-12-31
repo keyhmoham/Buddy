@@ -20,9 +20,7 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      fakeDeps(messenger: api).wrap(themedHost(themePacks.first, false, const MessengerPanel(embedded: true))),
-    );
+    await tester.pumpWidget(fakeDeps(messenger: api).wrap(themedHost(themePacks.first, false, const MessengerPanel())));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
   }

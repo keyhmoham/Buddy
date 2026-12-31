@@ -20,6 +20,7 @@ import '../../../../design/widgets/page_tiles.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/messenger_find.dart';
+import '../../../../shared/navigation/app_paths.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../network_mark.dart';
 import '../platform_traits.dart';
@@ -170,7 +171,7 @@ class SourcesSheet extends StatelessWidget {
               onPressed: () {
                 final root = Navigator.of(context, rootNavigator: true).context;
                 Navigator.of(context).pop();
-                unawaited(AppRoutes.current.openMessengerSettings(root));
+                unawaited(AppRoutes.current.open(root, AppPaths.messengers));
               },
             ),
           ],

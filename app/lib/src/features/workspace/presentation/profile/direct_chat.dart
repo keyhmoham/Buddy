@@ -22,6 +22,6 @@ Future<void> messageFromProfile(BuildContext context, ProfileModel model, String
   if (chat == null || !context.mounted) return;
   pages.pop();
   if (host.mounted) {
-    await AppRoutes.current.openChat(host, chat!);
+    AppRoutes.current.openChat(host, chat!);
   }
 }

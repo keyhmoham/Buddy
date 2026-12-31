@@ -89,7 +89,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
       }
       return;
     }
-    Navigator.of(context).push(
+    Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
         builder: (_) => bot.isUnifiedTool
             // A tool, through its static or generated frontend, in this space.
@@ -124,17 +124,5 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
       maxHeight: 820,
       barrierLabel: context.l10n.closeSpaceFeed,
     );
-  }
-
-  @override
-  Future<void> switchWorkspace(String value, {String spaceId = ''}) async {
-    if (workspaceMotion.isAnimating) return;
-    final next = await _does.next(value, spaceId: spaceId);
-    if (next == null || !mounted) return;
-    await workspaceMotion.reverse();
-    if (!mounted) return;
-    widget.onWorkspaceChanged?.call(next.name);
-    await _does.show(next);
-    if (mounted) await workspaceMotion.forward();
   }
 }

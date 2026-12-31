@@ -13,6 +13,7 @@ import '../../../../design/widgets/app_tag.dart';
 import '../../../../design/widgets/page_metrics.dart';
 import '../../../../design/widgets/profile_parts.dart';
 import '../../../../domain/models/profile.dart';
+import '../../../../shared/navigation/app_paths.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../../../../shared/profile/profile_commands.dart';
 import '../../../../shared/profile/profile_page.dart';
@@ -110,9 +111,7 @@ class BotProfilePage extends ConsumerWidget {
           value: atName(b.ownerHandle),
           onTap: b.ownerId.isEmpty
               ? null
-              : () => unawaited(
-                  AppRoutes.current.openAccountProfile(context, accountId: b.ownerId, handle: b.ownerHandle),
-                ),
+              : () => unawaited(AppRoutes.current.open(context, AppPaths.person(b.ownerId), known: b.ownerHandle)),
         ),
     ],
   );

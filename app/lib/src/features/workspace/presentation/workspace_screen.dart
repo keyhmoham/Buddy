@@ -28,8 +28,8 @@ import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/workspace_panel_motion.dart';
 import '../../../domain/models/bot.dart';
 import '../../../shared/library_presence.dart';
+import '../../../shared/navigation/app_paths.dart';
 import '../../../shared/navigation/app_routes.dart';
-import '../../../shared/profile/profile_page.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/floating_app_bar_layout.dart';
@@ -53,15 +53,15 @@ import 'profile/space_profile.dart';
 import 'workspace.dart';
 import 'workspace_desk.dart';
 import 'workspace_desk_windows.dart';
-import 'workspace_explore.dart';
 import 'workspace_library.dart';
 import 'workspace_library_flyout.dart';
 import 'workspace_social.dart';
 
-export 'profile/entity_profile.dart' show showAccountProfile;
+export 'profile/entity_profile.dart';
 // The rest of what opens with this part of the app, which loads when it is
 // first needed.
 export 'workspace_explore.dart';
+export 'workspace_search_cards.dart' show PostPage;
 
 part 'workspace_screen/header.dart';
 part 'workspace_screen/layouts.dart';
@@ -71,30 +71,33 @@ part 'workspace_screen/state.dart';
 class WorkspaceScreen extends ConsumerStatefulWidget {
   const WorkspaceScreen({
     super.key,
-    this.initialWorkspace = 'Home',
-    this.initialSpaceId,
-    this.initialRoom,
-    this.initialRoomId,
-    this.onBackToFeed,
-    this.onWorkspaceChanged,
+    this.spaceId = '',
+    this.name = '',
+    this.roomId = '',
+    this.onRoom,
+    this.onLeave,
     this.desktopShell = false,
   });
-  final String initialWorkspace;
+
+  /// The space, by its id; without one, the one called [name], which is also
+  /// what is shown until the space is known.
+  final String spaceId;
+  final String name;
+
+  /// The room that is open; "" for the feed of the space. It follows the
+  /// address of the page: another room given here opens in place.
+  final String roomId;
+
+  /// The person went to another room, or to the feed ("").
+  final ValueChanged<String>? onRoom;
+
+  /// The way back to the chats, where the space is a page over them.
+  final VoidCallback? onLeave;
 
   /// The shell already docked a navigation rail and owns the window chrome.
   /// The workspace then always uses a desktop pane layout, even when the
   /// remaining content box is narrower than the compact breakpoint.
   final bool desktopShell;
-
-  /// Space id when opening from chats (preferred over [initialWorkspace] name).
-  final String? initialSpaceId;
-
-  /// Room to open once this workspace's rooms have loaded. [initialRoomId]
-  /// wins when it matches; [initialRoom] is the room's name.
-  final String? initialRoom;
-  final String? initialRoomId;
-  final VoidCallback? onBackToFeed;
-  final ValueChanged<String>? onWorkspaceChanged;
   @override
   ConsumerState<WorkspaceScreen> createState() => WorkspaceScreenState();
 }
@@ -140,8 +143,21 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
     workspaceMotion.forward();
   }
 
-  /// The desk and the gadgets go along to another room or space.
+  @override
+  void didUpdateWidget(WorkspaceScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.roomId == oldWidget.roomId) return;
+    // Not while building: the page shows what the provider has.
+    unawaited(
+      Future.microtask(() {
+        if (mounted) _does.openRoomOf(widget.roomId);
+      }),
+    );
+  }
+
+  /// The address, the desk and the gadgets go along to another room or space.
   void _moved(OpenWorkspace? from, OpenWorkspace to) {
+    if (from?.roomId != to.roomId && to.roomId != widget.roomId) widget.onRoom?.call(to.roomId);
     if (from?.spaceId != to.spaceId) ref.read(gadgetsProvider.notifier).attach(spaceId: to.spaceId);
     if (from?.spaceId != to.spaceId || from?.roomId != to.roomId) {
       deskController.attach(to.spaceId, to.roomId);
@@ -152,10 +168,10 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
   /// out, then the feed moves in.
   @override
   Future<void> _leaveToFeed() async {
-    final toFeed = widget.onBackToFeed;
-    if (toFeed == null || workspaceMotion.isAnimating) return;
+    final leave = widget.onLeave;
+    if (leave == null || workspaceMotion.isAnimating) return;
     await workspaceMotion.reverse();
-    if (mounted) toFeed();
+    if (mounted) leave();
   }
 
   @override

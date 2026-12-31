@@ -39,7 +39,7 @@ void main() {
       ..platformList = [telegram()]
       ..chatList = [for (var i = 0; i < total; i++) chat(i, last: 'hello $i')];
     final deps = fakeDeps(messenger: api);
-    await tester.pumpWidget(deps.wrap(themedHost(themePacks.first, false, const MessengerPanel(embedded: true))));
+    await tester.pumpWidget(deps.wrap(themedHost(themePacks.first, false, const MessengerPanel())));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
     return deps;

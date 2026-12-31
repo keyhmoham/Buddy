@@ -18,9 +18,9 @@ import '../../desk/data/tool_pictures.dart';
 
 part 'workspace.freezed.dart';
 
-/// The space a workspace opens with, and the room in it. An id wins over a
-/// name, which can change or belong to two of them.
-typedef WorkspaceAt = ({String name, String spaceId, String room, String roomId});
+/// The space a workspace opens with, and the room in it ("" for its feed). An
+/// id wins over a name, which can change or belong to two of them.
+typedef WorkspaceAt = ({String name, String spaceId, String roomId});
 
 /// A space on the workspace page, with the room that is open in it.
 @freezed
@@ -71,6 +71,9 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
   /// The thread each room was left on.
   final Map<String, RoomThread> _threads = {};
 
+  /// The room to open once the rooms are known.
+  late String _wanted = _at.roomId;
+
   TootiService get _service => ref.read(tootiServiceProvider);
 
   @override
@@ -86,7 +89,7 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
     if (!ref.mounted) return;
     try {
       final space = await _find(_at.name, _at.spaceId);
-      if (space != null && ref.mounted) await _show(space, room: _at.room, roomId: _at.roomId);
+      if (space != null && ref.mounted) await _show(space);
     } catch (_) {
       // The page keeps the name it was opened with.
     }
@@ -106,13 +109,12 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
         spaces.firstOrNull;
   }
 
-  Future<void> _show(Workspace space, {String room = '', String roomId = ''}) async {
+  Future<void> _show(Workspace space) async {
     state = OpenWorkspace(name: space.name, space: space);
     _follow(space.id);
     await loadRooms();
     if (!ref.mounted || state.spaceId != space.id) return;
-    final open = state.rooms.where((r) => roomId.isNotEmpty ? r.id == roomId : r.name == room).firstOrNull;
-    if (open != null && state.talk == null) openRoom(open.name);
+    if (state.talk == null) openRoomOf(_wanted);
   }
 
   void _silence() {
@@ -178,9 +180,17 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
   // ---- what the person does ----
 
   /// Opens the room with this name, or the feed.
-  void openRoom(String name) {
+  void openRoom(String name) => _enter(state.rooms.where((r) => r.name == name).firstOrNull);
+
+  /// Opens the room with this id, or the feed; once the rooms are known, if
+  /// they are not yet.
+  void openRoomOf(String id) {
+    _wanted = id;
+    _enter(state.rooms.where((r) => r.id == id).firstOrNull);
+  }
+
+  void _enter(WorkspaceRoom? room) {
     final space = state.space;
-    final room = state.rooms.where((r) => r.name == name).firstOrNull;
     if (space == null || room == null) return goHome();
     if (room.id == state.roomId) return;
     state = state.copyWith(
@@ -200,16 +210,9 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
   /// The person went to another thread of the open room: it opens there again.
   void threadOpened(RoomThread thread) => _threads[state.roomId] = thread;
 
-  void goHome() => state = state.copyWith(talk: null);
-
-  /// Reads the space another workspace opens with, before this one leaves the
-  /// screen; [show] puts it there. Null when it is the one that is open.
-  Future<Workspace?> next(String name, {String spaceId = ''}) async {
-    final space = await _find(name, spaceId).then<Workspace?>((s) => s, onError: (_) => null);
-    return space?.id == state.spaceId ? null : space;
+  void goHome() {
+    if (state.talk != null) state = state.copyWith(talk: null);
   }
-
-  Future<void> show(Workspace space) => _show(space);
 
   Future<void> addBot(Bot bot) async {
     await _service.addBotToSpace(state.spaceId, bot.id);

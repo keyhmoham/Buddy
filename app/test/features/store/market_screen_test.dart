@@ -48,7 +48,7 @@ void main() {
       await tester.pumpWidget(
         deps.wrap(
           const MaterialApp(
-            home: Scaffold(body: MarketScreen(tab: MarketTab.agents)),
+            home: Scaffold(body: MarketScreen(tab: 'agents')),
           ),
         ),
       );

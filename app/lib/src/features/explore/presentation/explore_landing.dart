@@ -9,16 +9,16 @@ import '../../../core/l10n/when.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/docked_panel.dart';
-import '../../../design/widgets/soft_card.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/soft_card.dart';
 import '../../../domain/models/found_at.dart';
 import '../../../domain/models/messenger_find.dart';
+import '../../../shared/navigation/app_paths.dart';
+import '../../../shared/navigation/app_routes.dart';
 import '../../assistant/presentation/assistant_common.dart';
-import '../../assistant/presentation/tasks_panel.dart';
 import '../../assistant/presentation/today.dart';
 import '../../messengers/data/place_reads.dart';
 import '../../messengers/presentation/found/found_actions.dart';
@@ -26,8 +26,6 @@ import '../../messengers/presentation/found/found_page.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/place_actions.dart';
 import '../../messengers/presentation/reels/reels_page.dart';
-import 'channels_page.dart';
-import 'explore_market.dart' as market;
 import 'explore_search.dart';
 
 /// Explore at rest: the day, the places to go, what is popular in the person's
@@ -85,7 +83,7 @@ class _ExploreLandingState extends ConsumerState<ExploreLanding> {
   void _channels() {
     final net = widget.search.network;
     if (net == null) return widget.search.setScope(ExploreScope.channels);
-    unawaited(showPageOrDock<void>(context, (_) => ChannelsPage(choices: net)));
+    unawaited(AppRoutes.current.open(context, AppPaths.channels, known: net));
   }
 
   @override
@@ -116,12 +114,12 @@ class _ExploreLandingState extends ConsumerState<ExploreLanding> {
             PlaceTile(
               icon: AppIcons.bot,
               label: t('Agents & apps', 'عامل‌ها و برنامه‌ها'),
-              onTap: () => unawaited(market.openMarket(context)),
+              onTap: () => unawaited(AppRoutes.current.open(context, AppPaths.store())),
             ),
             PlaceTile(
               icon: AppIcons.palette,
               label: t('Themes', 'پوسته‌ها'),
-              onTap: () => unawaited(market.openThemes(context)),
+              onTap: () => unawaited(AppRoutes.current.open(context, AppPaths.themes)),
             ),
             if (actions != null && ref.watch(placeSourcesProvider(Places.reels)).isNotEmpty)
               PlaceTile(
@@ -203,7 +201,7 @@ class TodayCard extends ConsumerWidget {
         lit: true,
         padding: EdgeInsets.zero,
         onTap: () async {
-          await showTasksPanel(context);
+          await AppRoutes.current.open(context, AppPaths.tasks);
           if (context.mounted) await ref.read(todayProvider.notifier).load();
         },
         child: Padding(

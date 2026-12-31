@@ -16,13 +16,13 @@ import 'package:tooti/src/features/account/presentation/account_panel.dart';
 import 'package:tooti/src/features/agents/presentation/agents_screen.dart';
 import 'package:tooti/src/features/chats/presentation/chat_page.dart';
 import 'package:tooti/src/features/chats/presentation/messenger_panel.dart';
-import 'package:tooti/src/features/settings/presentation/settings_screen.dart';
 import 'package:tooti/src/features/store/presentation/market_screen.dart';
 import 'package:tooti/src/features/themes/presentation/themes_store_screen.dart';
 
 import '../extreme_packs.dart';
 import '../fake_tooti_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
+import '../support/pages_alone.dart';
 import '../support/test_app.dart';
 
 /// Renders the app's main screens under every built-in theme pack and under
@@ -82,16 +82,15 @@ void main() {
   }
 
   final screens = <String, Widget Function()>{
-    'settings': () => const SettingsScreen(),
+    'settings': () => const SettingsAlone(),
     'messenger': () => const MessengerPanel(),
     // The phone Chats tab: pinned / recent rows grouped into cards.
-    'chats_tab': () => const MessengerPanel(embedded: true),
     'chat_direct': () =>
         ChatPage(chat: FakeTootiService().chats.firstWhere((c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false))),
     'chat_agent': () => ChatPage(chat: FakeTootiService().chats.firstWhere((c) => c.peer?.isAgent ?? false)),
     'market': () => const MarketScreen(),
     'my_bots': () => const AgentsScreen(),
-    'market_agents': () => const MarketScreen(tab: MarketTab.agents),
+    'market_agents': () => const MarketScreen(tab: 'agents'),
     'themes_store': () => const ThemesStoreScreen(),
     'wallet': () => const AccountPanel(area: AccountArea.wallet),
     'account': () => const AccountPanel(area: AccountArea.account),
