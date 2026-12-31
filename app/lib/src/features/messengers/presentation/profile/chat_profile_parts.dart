@@ -7,11 +7,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
-import '../../../../design/widgets/docked_panel.dart';
+import '../../../../shared/navigation/app_paths.dart';
+import '../../../../shared/navigation/app_routes.dart';
 import '../../../../shared/profile/profile_commands.dart';
 import '../../../../shared/profile/profile_page.dart';
 import '../../../../shared/profile/profile_view.dart';
-import '../chat_search_screen.dart';
 import '../found/found_actions.dart';
 import '../found/place_actions.dart';
 import 'chat_profile_model.dart';
@@ -21,10 +21,14 @@ import 'profile_words.dart';
 /// what the network told.
 extension ChatProfileParts on ChatProfileModel {
   /// Searches the chat's messages.
-  ProfileCommand searchCommand(BuildContext context) => ProfileCommands.search(
-    context,
-    () => unawaited(showPageOrDock<void>(context, (_) => ChatSearchScreen(repo: repo, api: api, chatId: chatId))),
-  );
+  ProfileCommand searchCommand(BuildContext context) =>
+      ProfileCommands.search(context, () => unawaited(_search(context)));
+
+  Future<void> _search(BuildContext context) async {
+    final chosen = await AppRoutes.current.open(context, AppPaths.chatSearch(chat!.platform, chatId));
+    // The chat below went to the message that was chosen.
+    if (chosen != null && context.mounted) Navigator.of(context).pop();
+  }
 
   ProfileCommand muteCommand(BuildContext context) {
     final muted = chat?.muted ?? false;

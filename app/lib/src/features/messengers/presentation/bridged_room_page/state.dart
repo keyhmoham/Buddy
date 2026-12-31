@@ -39,7 +39,8 @@ abstract class _BridgedRoomPageBase extends ConsumerState<BridgedRoomPage> {
   /// What the network's plugins add to the attach menu, asked once when the chat opens.
   List<ComposerEntry> _entries = const [];
 
-  int _libraryTab = 1;
+  /// The chat or its desk, and the library over them, which starts on the agents.
+  final _parts = ChatParts(tab: 1);
 
   final _shell = ChatShellController();
 

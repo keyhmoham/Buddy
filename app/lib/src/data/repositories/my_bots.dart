@@ -29,3 +29,9 @@ class MyBots extends AsyncNotifier<List<Bot>> {
   /// Shows [bot] as it is now, before the node says so.
   void put(Bot bot) => state = AsyncData([for (final b in state.value ?? const <Bot>[]) b.id == bot.id ? bot : b]);
 }
+
+/// One agent or app, by its id.
+final botProvider = FutureProvider.autoDispose.family<Bot, String>((ref, id) {
+  ref.watch(accountIdProvider);
+  return ref.watch(tootiServiceProvider).fetchBot(id);
+});

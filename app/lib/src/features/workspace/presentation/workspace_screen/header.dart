@@ -64,7 +64,7 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
     final members = _memberCount(space?.id ?? '');
     return FloatingChatHeader(
       onTap: space == null ? null : _openSpaceProfile,
-      onRoom: () => scaffoldKey.currentState?.openDrawer(),
+      onRoom: () => parts.openLibrary(open: true),
       roomTooltip: context.l10n.roomsAndWorkspace,
       title: name,
       subtitle: [
@@ -109,9 +109,7 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
           onBackToFeed: widget.onLeave == null ? null : _leaveToFeed,
           onGoHome: _does.goHome,
           menuActions: _open.room == null ? const [] : _roomMenu(context),
-          onOpenLibrary: compact
-              ? () => scaffoldKey.currentState?.openDrawer()
-              : () => setState(() => _libraryOpen = !_libraryOpen),
+          onOpenLibrary: () => parts.openLibrary(open: compact || !parts.libraryOpen),
           onOpenSpaceFeed: !compact && MediaQuery.sizeOf(context).width < 720 ? _openSpaceFeed : null,
           onOpenProfile: compact ? null : (anchor) => AppRoutes.current.openProfileMenu(context, anchor: anchor),
         ),

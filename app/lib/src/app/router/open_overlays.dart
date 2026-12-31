@@ -23,19 +23,21 @@ class OpenOverlays {
   /// Called when a page with an address was left by its own way back.
   VoidCallback? onPagePopped;
 
-  /// Whether something is open that back closes before it leaves the page.
-  bool get any => _open.isNotEmpty || _pageHasDrawer;
+  /// Whether something is open that back closes before it leaves the page: in
+  /// front of it, or a part of its own, such as the drawer of a room list. A
+  /// page that was opened from a sheet is over that sheet, and closes first.
+  bool get any {
+    final front = _front;
+    return front != null && (front.settings is! Page || front.willHandlePopInternally);
+  }
 
-  /// A page has a part of its own open, such as the drawer of a room list.
-  bool get _pageHasDrawer => _page?.willHandlePopInternally ?? false;
-
-  /// The page in front: over the frame of the app, or in it.
-  Route<dynamic>? get _page =>
+  /// The route in front: over the frame of the app, or in it.
+  Route<dynamic>? get _front =>
       (_window._routes.length > 1 ? null : _frame._routes.lastOrNull) ?? _window._routes.lastOrNull;
 
-  /// Asks the one on top to close, as the back button of a phone does: it may
-  /// ask first, or stay.
-  Future<void> closeTop() async => await (_open.lastOrNull ?? _page)?.navigator?.maybePop();
+  /// Asks what is in front to close, as the back button of a phone does: it
+  /// may ask first, or stay.
+  Future<void> closeTop() async => await _front?.navigator?.maybePop();
 
   /// Takes all of them away at once: the place under them is left.
   void removeAll() {

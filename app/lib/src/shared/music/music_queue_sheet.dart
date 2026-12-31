@@ -8,7 +8,6 @@ import '../../core/l10n/l10n.dart';
 import '../../core/utils/format_clock.dart';
 import '../../design/customization/app_style.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/widgets/app_sheet.dart';
 import '../../design/widgets/page_metrics.dart';
 import '../../design/widgets/page_parts.dart';
 import '../../design/widgets/row_parts.dart';
@@ -19,10 +18,8 @@ import 'music_cover.dart';
 import 'music_player.dart';
 
 /// The queue in a sheet: what plays, in order, with the track that is on marked. A tap plays that one.
-Future<void> showMusicQueue(BuildContext context) => showAppSheet<void>(context, const _Queue());
-
-class _Queue extends ConsumerWidget {
-  const _Queue();
+class MusicQueue extends ConsumerWidget {
+  const MusicQueue({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

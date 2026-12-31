@@ -39,7 +39,7 @@ abstract class AppRoutes {
 
   /// Says better where the person is: the place stays, whatever is open over it
   /// stays, and there is nothing more to go back through.
-  void correct(BuildContext context, String path);
+  void correct(BuildContext context, String path, {Object? known});
 
   /// A chat: beside the page, or as a page of its own.
   void openChat(BuildContext context, ChatSummary chat);

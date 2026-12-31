@@ -314,6 +314,7 @@ void main() {
         'features/messengers/presentation/mini_app/mini_app_state.dart',
         'features/themes/presentation/studio/theme_studio_model.dart',
         'features/voice/live/live_voice_controller.dart',
+        'shared/navigation/chat_parts.dart',
         'shared/profile/profile_model.dart',
       },
       reason: 'write a Notifier; see docs/architecture.md',

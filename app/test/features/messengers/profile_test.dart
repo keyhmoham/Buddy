@@ -12,6 +12,7 @@ import 'package:tooti/src/features/messengers/presentation/profile/group_profile
 import 'package:tooti/src/features/messengers/presentation/profile/person_profile.dart';
 import 'package:tooti/src/features/messengers/presentation/profile/profile_words.dart';
 
+import '../../support/test_app.dart';
 import 'fakes.dart';
 import 'themed.dart';
 
@@ -19,6 +20,7 @@ import 'themed.dart';
 void main() {
   late FakeMessengerApi api;
   late MessengerRepository repo;
+  late TestApp deps;
 
   final tg = const MessengerPlatform(
     id: 'telegram',
@@ -35,26 +37,20 @@ void main() {
     api = FakeMessengerApi()
       ..platformList = [tg]
       ..chatList = chats;
-    repo = fakeDeps(messenger: api).messengers!;
+    deps = fakeDeps(messenger: api);
+    repo = deps.messengers!;
     await repo.init();
     await repo.refreshPlatforms();
   }
 
-  Future<void> show(
-    WidgetTester tester, {
-    String chat = 'chat1',
-    String user = '',
-    Future<void> Function(String)? onMessage,
-  }) async {
+  Future<void> show(WidgetTester tester, {String chat = 'chat1', String user = ''}) async {
     await tester.pumpWidget(
-      ProviderScope(
-        retry: (_, _) => null,
-        child: MaterialApp(
+      deps.wrap(
+        MaterialApp(
           home: Builder(
             builder: (context) => Scaffold(
               body: TextButton(
-                onPressed: () =>
-                    openChatProfile(context, repo: repo, api: api, chatId: chat, userId: user, onMessage: onMessage),
+                onPressed: () => openChatProfile(context, repo.chat(chat)!, userId: user),
                 child: const Text('open'),
               ),
             ),
@@ -127,12 +123,11 @@ void main() {
         canMessage: true,
         rich: true,
       );
-      final opened = <String>[];
-      await show(tester, chat: 'g1', user: 'u7', onMessage: (id) async => opened.add(id));
+      await show(tester, chat: 'g1', user: 'u7');
       expect(find.byKey(const ValueKey('profile-name')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('profile-message')));
       await tester.pumpAndSettle();
-      expect(opened, ['chat1']);
+      expect(tester.widget<BridgedRoomPage>(find.byType(BridgedRoomPage)).chatId, 'chat1');
       expect(api.profileCalls, contains('g1|u7'));
     });
 

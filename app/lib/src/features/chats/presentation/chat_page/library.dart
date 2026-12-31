@@ -2,13 +2,8 @@ part of '../chat_page.dart';
 
 /// Library.
 mixin _ChatPageLibrary on _ChatPageBase {
-  void _openLibrary() {
-    if (_deskBeside) {
-      setState(() => _libraryOpen = !_libraryOpen);
-      return;
-    }
-    _scaffoldKey.currentState?.openDrawer();
-  }
+  /// A card from the bar of a wide window, which closes it too; else a drawer.
+  void _openLibrary() => _parts.openLibrary(open: !_deskBeside || !_parts.libraryOpen);
 
   Future<void> _addLibraryBot(Bot bot) async {
     if (chat.spaceId.isEmpty) return;
@@ -39,10 +34,8 @@ mixin _ChatPageLibrary on _ChatPageBase {
     }
   }
 
-  Future<void> _addLibraryApp() async {
-    if (chat.spaceId.isEmpty) return;
-    final added = await showAddApp(context, spaceId: chat.spaceId);
-    if (added) _does.helpersChanged();
+  void _addLibraryApp() {
+    if (chat.spaceId.isNotEmpty) openAddApp(context, spaceId: chat.spaceId);
   }
 
   Future<void> _connectLibraryApp(Bot bot, bool reconnect) async {
@@ -61,7 +54,7 @@ mixin _ChatPageLibrary on _ChatPageBase {
     if (chat.spaceId.isEmpty) return;
     if (bot.isUnifiedTool) {
       _desk.open(bot.id, title: bot.name);
-      if (_libraryOpen) setState(() => _libraryOpen = false);
+      _parts.openLibrary(open: false);
       if (!_deskBeside) _selectSurface(0);
       return;
     }
@@ -69,9 +62,9 @@ mixin _ChatPageLibrary on _ChatPageBase {
 
   Widget _library({bool card = false}) => DirectChatLibrary(
     title: chat.title,
-    tab: _libraryTab,
+    tab: _parts.tab,
     // Switching tab only changes what the drawer lists; it must stay open.
-    onTab: (tab) => setState(() => _libraryTab = tab),
+    onTab: _parts.pickTab,
     spaceId: chat.spaceId,
     roomId: chat.roomId,
     agents: _talk.agents,

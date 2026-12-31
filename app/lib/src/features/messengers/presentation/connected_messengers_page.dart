@@ -19,7 +19,7 @@ import '../../../domain/models/gateway_exception.dart';
 import '../../../domain/models/messenger_login.dart';
 import '../data/agents_outside.dart';
 import 'ai_messengers_section.dart';
-import 'login_flow_sheet.dart';
+import 'connect_page.dart';
 import 'network_tile.dart';
 import 'platform_traits.dart';
 
@@ -67,13 +67,7 @@ class _MessengersPanelState extends State<MessengersPanel> {
     if (widget.repo.available == true) await widget.repo.refreshPlatforms();
   }
 
-  Future<void> _connect(MessengerPlatform p, {bool local = false}) async {
-    final ok = await showLoginFlow(context, widget.api, p, local: local);
-    if (ok) {
-      await widget.repo.refreshPlatforms();
-      await widget.repo.refreshChats();
-    }
-  }
+  Future<void> _connect(MessengerPlatform p, {bool local = false}) => connectMessenger(context, p, local: local);
 
   Future<void> _disconnect(MessengerPlatform p, MessengerLogin l) async {
     final sure = await askFirst(

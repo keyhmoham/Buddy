@@ -12,18 +12,16 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_menu.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bot.dart';
+import '../../../shared/navigation/app_paths.dart';
+import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/widgets/avatar_editor.dart';
 import '../../../shared/widgets/bot_avatar.dart';
-import '../../tools/presentation/app_frontend_screen.dart';
 import '../../tools/presentation/tool_create_form.dart';
-import '../../tools/presentation/tool_screen.dart';
-import 'agent_chat_sheet.dart';
 import 'agent_create_form.dart';
 import 'agent_profile_form.dart';
 import 'agent_status.dart';
@@ -158,43 +156,21 @@ class AgentsScreenState extends ConsumerState<AgentsScreen> {
     },
   );
 
-  void _openApp(Bot bot) {
+  /// An app that works in a space opens in the owner's home space from here.
+  Future<void> _openApp(Bot bot) async {
+    final home = bot.isUnifiedTool ? ref.read(sessionProvider).session?.homeSpaceId ?? '' : '';
     if (bot.isUnifiedTool) {
-      _openTool(bot);
-      return;
+      if (home.isEmpty) return say(context.l10n.openTheAppFromAWorkspace);
+      final brought = await _read(() async {
+        await _work.bringTo(home, bot);
+        return true;
+      });
+      if (brought != true) return;
     }
-    Navigator.of(
-      context,
-      rootNavigator: true,
-    ).push(MaterialPageRoute<void>(builder: (_) => AppFrontendScreen(bot: bot)));
+    if (mounted) await AppRoutes.current.open(context, AppPaths.runningApp(bot.id, space: home), known: bot);
   }
 
-  /// An app runs in a space; from here, the owner's home space.
-  Future<void> _openTool(Bot bot) async {
-    final navigator = Navigator.of(context, rootNavigator: true);
-    final home = ref.read(sessionProvider).session?.homeSpaceId ?? '';
-    if (home.isEmpty) return say(context.l10n.openTheAppFromAWorkspace);
-    await _do(failed: appL10n.couldNotOpen, () async {
-      await _work.bringTo(home, bot);
-      await navigator.push(
-        MaterialPageRoute<void>(
-          builder: (_) => ToolScreen(bot: bot, spaceId: home),
-        ),
-      );
-      return null;
-    });
-  }
-
-  Future<void> _chat(Bot bot) async {
-    await showAdaptivePanel<void>(
-      context,
-      AgentChatSheet(bot: bot),
-      breakpoint: 720,
-      maxWidth: 560,
-      maxHeight: 780,
-      heightFactor: .92,
-    );
-  }
+  Future<void> _chat(Bot bot) => AppRoutes.current.open(context, AppPaths.agentTalk(bot.id), known: bot);
 
   Future<void> _menu(BuildContext anchor, Bot bot) async {
     final l = context.l10n;

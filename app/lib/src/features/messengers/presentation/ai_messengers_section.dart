@@ -17,7 +17,7 @@ import '../../../domain/models/gateway_exception.dart';
 import '../../../domain/models/messenger.dart';
 import '../../../domain/models/messenger_login.dart';
 import 'ai_messengers.dart';
-import 'login_flow_sheet.dart';
+import 'connect_page.dart';
 import 'network_mark.dart';
 import 'network_tile.dart';
 import 'platform_traits.dart';
@@ -164,7 +164,7 @@ Future<void> showAiMessenger(
       case AiAction.connectDevice:
         final p = action == AiAction.connectDevice ? s.device : s.cloud;
         if (p == null) return;
-        final ok = await showLoginFlow(context, api, p, local: action == AiAction.connectDevice);
+        final ok = await connectMessenger(context, p, local: action == AiAction.connectDevice);
         if (ok) {
           await repo.refreshPlatforms();
           await repo.refreshChats();

@@ -6,9 +6,10 @@ import '../../../core/utils/json_read.dart';
 import '../../../data/providers.dart';
 import '../../../data/repositories/my_places.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../shared/navigation/app_paths.dart';
+import '../../../shared/navigation/app_routes.dart';
 import 'assistant_common.dart';
 import 'project_folder_picker.dart';
-import 'shared_folders_panel.dart';
 
 /// Lets the person pick a folder of the current project's computer to attach
 /// to a message: it is shared with their own agents (read and write) and
@@ -29,8 +30,10 @@ Future<Map<String, dynamic>?> attachProjectFolder(BuildContext context, {String 
     context: context,
     maxWidth: 480,
     maxHeight: 620,
-    builder: (_) =>
-        ProjectFolderPicker(space: space, onManage: (context) => openPanel(context, const SharedFoldersPanel())),
+    builder: (_) => ProjectFolderPicker(
+      space: space,
+      onManage: (context) => AppRoutes.current.open(context, AppPaths.sharedFolders),
+    ),
   );
   if (picked == null || !context.mounted) return null;
   final out = await runAction(context, 'hostaccess', 'folder_share', picked);

@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import '../../design/customization/feature_slots.dart';
 import '../../design/layout/app_layout.dart';
 import '../../design/layout/breakpoints.dart';
+import '../../features/chats/presentation/chat_list_entries.dart';
+import '../../features/feed/presentation/explore_page.dart';
 import '../../shared/navigation/app_paths.dart';
 
 /// The parts of the app the rail leads to. [theme] stands for a tab that a
@@ -64,8 +66,22 @@ class AppPlace {
       final start = phone ? AppSection.chats : AppSection.explore;
       return AppPlace._(start, Uri(path: start.path), isRoot: segments.isEmpty, isStart: true);
     }
-    return AppPlace._(section, address, isRoot: segments.length == (section == AppSection.theme ? 2 : 1));
+    final list = switch ((section, segments.skip(1).toList())) {
+      (AppSection.theme, [_]) || (AppSection.chats || AppSection.explore || AppSection.settings, []) => true,
+      (AppSection.chats, [final tab]) => chatTabs.contains(tab),
+      (AppSection.chats, [final tab, _]) => tab == ChatFilter.messengers.name,
+      // A longer address is a chat beside the results.
+      (AppSection.explore, [_]) => true,
+      _ => false,
+    };
+    return AppPlace._(section, address, isRoot: list);
   }
+
+  /// The tabs of the list of chats, but its first.
+  static final chatTabs = {
+    for (final tab in ChatFilter.values)
+      if (tab != ChatFilter.all) tab.name,
+  };
 
   final AppSection section;
   final Uri address;
@@ -79,10 +95,35 @@ class AppPlace {
   /// The tab a phone's home shows for it, by the name a theme knows it by.
   String get slot => section == AppSection.theme ? address.pathSegments.elementAtOrNull(1) ?? '' : section.slot;
 
+  /// The tab its list is on; null where the address is about what was opened
+  /// from the list, and says nothing of it.
+  String? get tab => isRoot ? address.pathSegments.skip(1).join('/') : null;
+
+  /// What Explore is asked for; null in another part of the app.
+  ExploreAsk? get ask {
+    if (section != AppSection.explore) return null;
+    final said = address.queryParameters;
+    // Beside a chat the path is the chat's.
+    final named = tab ?? '';
+    return (query: said['q'] ?? '', tab: named.isEmpty ? said['tab'] ?? '' : named, only: said['only'] ?? '');
+  }
+
+  /// Its address with something else searched for.
+  String asking(ExploreAsk ask) => isRoot
+      ? AppPaths.search(query: ask.query, tab: ask.tab, only: ask.only)
+      : AppPaths.besideExplore(
+          '/${address.pathSegments.skip(1).map(Uri.encodeComponent).join('/')}',
+          query: ask.query,
+          tab: ask.tab,
+          only: ask.only,
+        );
+
   /// The list of its part of the app, as it was asked for.
-  Uri get root => section == AppSection.theme || address.path == section.path
-      ? address
-      : Uri(path: section.path, queryParameters: address.hasQuery ? address.queryParameters : null);
+  Uri get root => switch (ask) {
+    _ when isRoot => address,
+    final ask? => Uri.parse(AppPaths.search(query: ask.query, tab: ask.tab, only: ask.only)),
+    null => Uri(path: section.path),
+  };
 
   /// Whether [path] belongs to a part of the app, and does not open over it.
   static bool has(String path) =>

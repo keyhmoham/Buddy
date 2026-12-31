@@ -238,25 +238,17 @@ void main() {
           'message_to': '98912@s',
         },
       });
-    repo = fakeDeps(messenger: api).messengers!;
+    final deps = fakeDeps(messenger: api);
+    repo = deps.messengers!;
     await repo.init();
-    final opened = <String>[];
     await t.pumpWidget(
-      ProviderScope(
-        retry: (_, _) => null,
-        child: MaterialApp(
+      deps.wrap(
+        MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
             builder: (c) => TextButton(
-              onPressed: () => openChatProfile(
-                c,
-                repo: repo,
-                api: api,
-                chatId: 'chat1',
-                userId: 'lid:5',
-                onMessage: (id) async => opened.add(id),
-              ),
+              onPressed: () => openChatProfile(c, repo.chat('chat1')!, userId: 'lid:5'),
               child: const Text('open'),
             ),
           ),

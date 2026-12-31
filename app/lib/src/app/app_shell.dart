@@ -74,7 +74,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     try {
       final out = await ref.read(tootiServiceProvider).invokeAction('proactive', 'first_day');
       if (!mounted || out is! Map || out['started'] != true) return;
-      await openPanel(context, const SetupPanel());
+      await AppRoutes.current.open(context, AppPaths.setup);
     } catch (_) {
       // No proactive work on this node.
     }

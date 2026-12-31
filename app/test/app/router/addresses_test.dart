@@ -7,6 +7,7 @@ import 'package:tooti/src/features/settings/presentation/settings_pane.dart';
 import 'package:tooti/src/shared/navigation/app_paths.dart';
 
 import '../../fake_tooti_service.dart';
+import '../../support/address_match.dart';
 import '../../support/fake_browser.dart';
 
 /// Every page opens at its address by itself, as a link or a reload opens it,
@@ -19,9 +20,23 @@ void main() {
     AppPaths.direct(maya),
     AppPaths.space(FakeTootiService.atlasId),
     AppPaths.space(FakeTootiService.atlasId, room: 'a1'),
+    for (final page in [
+      AppPaths.assistant,
+      AppPaths.direct(maya),
+      AppPaths.messengerChat('telegram', 'c1'),
+      AppPaths.space(FakeTootiService.atlasId),
+      AppPaths.space(FakeTootiService.atlasId, room: 'a1'),
+    ])
+      for (final part in ['desk', 'library/agents', 'library/media']) '$page/$part',
+    '${AppPaths.space(FakeTootiService.atlasId)}/feed',
+    '${AppPaths.space(FakeTootiService.atlasId, room: 'a1')}/chat',
+    '${AppPaths.space(FakeTootiService.atlasId, room: 'a1')}/library/files',
     AppPaths.explore,
-    AppPaths.search(query: 'atlas', tab: 'people'),
+    for (final tab in ['personal', 'rooms', 'messengers', 'messengers/telegram']) AppPaths.chatList(tab),
+    for (final tab in ['chats', 'people', 'channels', 'posts', 'apps']) AppPaths.search(query: 'atlas', tab: tab),
+    AppPaths.search(tab: 'chats', only: 'photo'),
     AppPaths.besideExplore(AppPaths.direct(maya)),
+    AppPaths.besideExplore(AppPaths.direct(maya), query: 'atlas', tab: 'people'),
     AppPaths.settings,
     for (final pane in SettingsPane.values) AppPaths.setting(pane.name),
   ];
@@ -34,22 +49,31 @@ void main() {
     AppPaths.room('a1', space: FakeTootiService.atlasId),
     AppPaths.post('p1'),
     AppPaths.store(),
-    AppPaths.store(tab: 'agents'),
+    for (final tab in ['agents', 'apps']) AppPaths.store(tab),
     AppPaths.themes,
-    AppPaths.themeStudio,
-    AppPaths.myAgents,
+    AppPaths.themeStudio(),
+    for (final tab in ['colour', 'style', 'all']) AppPaths.themeStudio(tab),
+    AppPaths.myAgents(),
+    AppPaths.myAgents('apps'),
     AppPaths.music,
-    AppPaths.following,
+    AppPaths.following(),
+    AppPaths.following('decillion'),
     AppPaths.channels,
-    AppPaths.tasks,
+    AppPaths.tasks(),
+    for (final tab in ['needs-you', 'working', 'suggested', 'done']) AppPaths.tasks(tab),
     AppPaths.requests,
-    AppPaths.widgets,
+    AppPaths.widgets(),
+    AppPaths.widgets(FakeTootiService.atlasId),
     AppPaths.messengers,
-    AppPaths.notifications,
+    AppPaths.notifications(),
+    AppPaths.notifications('invites'),
     AppPaths.devices,
     AppPaths.themePage('island'),
     AppPaths.find(),
+    AppPaths.find(tab: 'posts'),
     AppPaths.find(space: FakeTootiService.atlasId),
+    AppPaths.find(space: FakeTootiService.atlasId, tab: 'media'),
+    AppPaths.find(space: FakeTootiService.atlasId, tab: 'everywhere/posts', query: 'plan'),
     for (final area in AccountArea.values) AppPaths.account(area.name),
     AppPaths.developer(),
     AppPaths.developer('platform-api'),
@@ -58,17 +82,50 @@ void main() {
     AppPaths.adminUser(maya),
     AppPaths.adminUser(maya, tab: 'wallet'),
     AppPaths.adminProject(FakeTootiService.atlasId, tab: 'cost'),
+    AppPaths.adminOrg('org-1'),
+    AppPaths.newChat,
+    AppPaths.connect('telegram'),
+    AppPaths.connect('claudeai', onDevice: true),
+    AppPaths.found('bluesky', 'people', 'did:plc:1'),
+    AppPaths.found('bluesky', 'people', 'did:plc:1', tab: 'media', login: 'L2'),
+    AppPaths.postTalk('instagram', 'post:1'),
+    AppPaths.reels(),
+    AppPaths.reels(network: 'instagram', id: 'post:1'),
+    AppPaths.stories('instagram', 'story:u1'),
+    AppPaths.chatProfile('telegram', 'c1'),
+    AppPaths.chatPerson('telegram', 'c1', 'u1'),
+    AppPaths.chatSearch('telegram', 'c1'),
+    AppPaths.chatMedia('telegram', 'c1'),
+    AppPaths.chatMedia('telegram', 'c1', links: true),
+    AppPaths.agentTalk('agent-1'),
+    AppPaths.musicQueue,
+    AppPaths.follows(maya, following: false),
+    AppPaths.follows(maya, following: true),
+    AppPaths.setup,
+    AppPaths.sharedFolders,
+    AppPaths.roomWork('a1', space: FakeTootiService.atlasId),
+    AppPaths.roomRoutines('a1', space: FakeTootiService.atlasId),
+    AppPaths.roomRoutines('a1', space: FakeTootiService.atlasId, tab: 'paused'),
+    AppPaths.computer(FakeTootiService.atlasId),
+    AppPaths.computer(FakeTootiService.atlasId, full: true),
+    AppPaths.file(FakeTootiService.atlasId, '/docs/plan.md'),
+    AppPaths.preview('/v1/proxy/px1/docs/index.html', space: FakeTootiService.atlasId),
+    AppPaths.preview('/v1/proxy/px1/'),
+    AppPaths.runningApp('tool-1', space: FakeTootiService.atlasId),
+    AppPaths.runningApp('tool-1'),
+    AppPaths.addApp(FakeTootiService.atlasId),
+    AppPaths.addApp(FakeTootiService.atlasId, filter: 'oauth2'),
+    AppPaths.spaceFeed(FakeTootiService.atlasId),
+    AppPaths.gadget('g1', space: FakeTootiService.atlasId),
   ];
 
   test('the list above names every page that opens over a place', () {
-    bool fits(String pattern, String address) {
-      final names = pattern.split('/'), path = Uri.parse(address).pathSegments;
-      return names.length == path.length && names.indexed.every((n) => n.$2.startsWith(':') || n.$2 == path[n.$1]);
-    }
+    bool fits(String pattern, String address) => matchAddress(pattern, Uri.parse(address).pathSegments) != null;
 
     expect([
       for (final (path, _) in everyOverPage())
-        if (!over.any((address) => fits(path, address))) path,
+        // The player goes by itself when nothing plays: see panels_test.dart.
+        if (![...over, AppPaths.musicPlayer].any((address) => fits(path, address))) path,
     ], isEmpty);
   });
 
@@ -81,6 +138,7 @@ void main() {
           expect(tester.takeException(), isNull);
           expect(browser.visited, [address]);
           expect(find.byType(NotFoundPage), findsNothing);
+          expect(find.textContaining(RegExp(r'Closure|Instance of|\bnull\b')), findsNothing);
         });
       }
 

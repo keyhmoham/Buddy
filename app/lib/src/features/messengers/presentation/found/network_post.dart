@@ -4,10 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../design/theme/style_context.dart';
 import '../../../../domain/models/found_at.dart';
-import '../reels/reels_page.dart';
 import 'found_actions.dart';
 import 'found_bar.dart';
-import 'found_comments.dart';
 import 'found_list.dart';
 import 'found_post.dart';
 import 'picture_post.dart';
@@ -26,8 +24,8 @@ class NetworkPost extends StatelessWidget {
           child: PicturePost(
             found: found,
             actions: actions,
-            onComments: () => unawaited(showPostTalk(context, found, actions)),
-            onVideo: () => unawaited(openReels(context, actions, start: found)),
+            onComments: () => unawaited(actions.openTalk(context, found)),
+            onVideo: () => unawaited(actions.openReels(context, start: found)),
           ),
         )
       : ListenableBuilder(

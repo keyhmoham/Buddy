@@ -50,6 +50,12 @@ final adminProjectProvider = FutureProvider.autoDispose.family<Map<String, dynam
   ),
 );
 
+/// One organization of the developer API: its balance, keys and people.
+final adminOrgProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>(
+  (ref, org) async =>
+      asJsonMap(await ref.watch(tootiServiceProvider).invokeAction('developer', 'admin_org', body: {'org': org})),
+);
+
 final adminWorkProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>(
   (ref, space) async => asJsonMap(
     await ref

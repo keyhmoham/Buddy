@@ -2,7 +2,6 @@
 // constructor.
 // ignore_for_file: prefer_const_constructors
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/utils/deferred_loader.dart';
@@ -15,12 +14,16 @@ import '../../features/account/domain/account_area.dart';
 import '../../features/account/presentation/account_panel.dart';
 import '../../features/admin/presentation/admin_entry.dart' deferred as admin;
 import '../../features/agents/presentation/my_agents_page.dart' deferred as my_agents;
+import '../../features/assistant/presentation/setup_panel.dart';
+import '../../features/assistant/presentation/shared_folders_panel.dart';
 import '../../features/assistant/presentation/tasks_panel.dart';
+import '../../features/chats/presentation/new_chat_page.dart';
 import '../../features/chats/presentation/requests_panel.dart';
 import '../../features/desk/presentation/widgets_library.dart';
 import '../../features/developer/presentation/developer_console.dart' deferred as developer;
 import '../../features/explore/presentation/channels_page.dart';
 import '../../features/feed/presentation/following_page.dart';
+import '../../features/messengers/presentation/connect_page.dart';
 import '../../features/messengers/presentation/found/network_search.dart';
 import '../../features/music/presentation/music_library_page.dart';
 import '../../features/settings/presentation/settings_entry.dart';
@@ -29,89 +32,18 @@ import '../../features/settings/presentation/widgets/devices_panel.dart' deferre
 import '../../features/store/presentation/market_screen.dart' deferred as market;
 import '../../features/themes/presentation/studio/theme_studio_screen.dart' deferred as studio;
 import '../../features/themes/presentation/themes_store_screen.dart' deferred as themes;
+import '../../features/tools/presentation/bot_page.dart';
 import '../../features/workspace/presentation/workspace_entry.dart' as workspace;
+import '../../shared/music/music_player_page.dart';
+import '../../shared/music/music_queue_sheet.dart';
 import '../../shared/navigation/app_paths.dart';
-import '../../shared/navigation/app_routes.dart';
-import '../../shared/navigation/deferred_destination.dart';
 import '../../shared/theme_slots/theme_slot_host.dart';
 import '../../shared/widgets/notifications_menu.dart';
+import 'messenger_pages.dart';
+import 'network_pages.dart';
 import 'not_found_page.dart';
-
-/// What the address of a page says, and what the one who opened it knows.
-class PageAt {
-  const PageAt({this.path = const {}, this.query = const {}, this.known});
-
-  final Map<String, String> path, query;
-  final Object? known;
-
-  String operator [](String name) => path[name] ?? query[name] ?? '';
-
-  /// The row of the list that opened it.
-  Map<String, dynamic> get row => known is Map<String, dynamic> ? known! as Map<String, dynamic> : const {};
-
-  /// What the page is about: an id, or a name where nobody has the id.
-  ({String id, String name}) get subject {
-    final (:id, :name) = AppPaths.idOrName(this['id']);
-    return (id: id, name: name.isEmpty && known is String ? known! as String : name);
-  }
-}
-
-/// A page that opens over a place of the app.
-class OverPage {
-  const OverPage(
-    this.path,
-    this.build, {
-    this.width = 560,
-    this.narrow = NarrowPanel.page,
-    this.edge = DockedEdge.trailing,
-    this.fills = false,
-    this.closeLabel = _close,
-    this.under = const [],
-  });
-
-  /// Its address, as the router writes it, with no `/` before it.
-  final String path;
-  final Widget Function(PageAt at) build;
-
-  /// How wide it is as a panel, and what it is where there is no room for one.
-  final double width;
-  final NarrowPanel narrow;
-  final DockedEdge edge;
-
-  /// It takes the whole window at any width.
-  final bool fills;
-
-  /// What the space beside the panel says that a tap there does.
-  final String Function(AppLocalizations l) closeLabel;
-  static String _close(AppLocalizations l) => l.data('Close panel');
-
-  /// The pages that open from it, by the rest of their address. It is under
-  /// them, also when a link leads there.
-  final List<OverPage> under;
-
-  /// The page as a route, with those [under] it.
-  GoRoute route(GlobalKey<NavigatorState> navigator) => GoRoute(
-    path: path,
-    parentNavigatorKey: navigator,
-    pageBuilder: page,
-    routes: [for (final next in under) next.route(navigator)],
-  );
-
-  Page<Object?> page(BuildContext context, GoRouterState state) {
-    final child = build(PageAt(path: state.pathParameters, query: state.uri.queryParameters, known: state.extra));
-    return fills
-        ? MaterialPage(key: state.pageKey, name: state.uri.path, child: child)
-        : PanelPage(
-            key: state.pageKey,
-            name: state.uri.path,
-            width: width,
-            narrow: narrow,
-            edge: edge,
-            barrierLabel: closeLabel(context.l10n),
-            child: child,
-          );
-  }
-}
+import 'over_page.dart';
+import 'space_pages.dart';
 
 /// A library whose page loads when it is first opened.
 final _admin = DeferredLoader(() => admin.loadLibrary());
@@ -129,11 +61,6 @@ Future<void> loadOverPages() async {
   }
 }
 
-Widget _later(DeferredLoader loader, Widget Function() page, {PartProp? accent}) {
-  final shown = DeferredDestination(loader: loader, builder: (_) => page());
-  return accent == null ? shown : PlaceAccent(accent, child: shown);
-}
-
 Widget _profile(String section, PageAt at) =>
     workspace.profilePage(section: section, id: at.subject.id, title: at.subject.name, spaceId: at['space']);
 
@@ -142,6 +69,8 @@ String _closeProfile(AppLocalizations l) => l.closeProfile;
 /// Every page that opens over a place of the app: the profiles, and the pages
 /// the You page, Explore and a chat lead to.
 List<OverPage> overPages() => [
+  ...spacePages(),
+  ...networkPages(),
   for (final (path, section) in const [
     ('people', 'Users'),
     ('agents', 'Agents'),
@@ -150,6 +79,12 @@ List<OverPage> overPages() => [
     ('rooms', 'Rooms'),
   ])
     OverPage('$path/:id', (at) => _profile(section, at), closeLabel: _closeProfile),
+  for (final following in const [true, false])
+    OverPage(
+      'people/:id/${following ? 'following' : 'followers'}',
+      (at) => workspace.followsPage(at['id'], following: following),
+      closeLabel: _closeProfile,
+    ),
   OverPage(
     'posts/:id',
     (at) => workspace.postPage(at['id'], known: at.known is SocialPost ? at.known! as SocialPost : null),
@@ -157,57 +92,106 @@ List<OverPage> overPages() => [
     narrow: NarrowPanel.sheet,
     closeLabel: (l) => l.closePost,
   ),
-  OverPage(
+  ...tabbed(
     'store',
-    (at) => _later(
+    (at) => later(
       _market,
-      () => Builder(
-        builder: (context) => market.MarketScreen(
-          tab: at['tab'],
-          onTab: (tab) => AppRoutes.current.move(context, AppPaths.store(tab: tab)),
-        ),
-      ),
+      () => market.MarketScreen(tab: at['tab'], onTab: (tab) => at.move(AppPaths.store(tab))),
       accent: ColorProps.market,
     ),
   ),
-  OverPage('themes', (_) => _later(_themes, () => themes.ThemesStoreScreen(), accent: ColorProps.market)),
-  OverPage(
+  OverPage('themes', (_) => later(_themes, () => themes.ThemesStoreScreen(), accent: ColorProps.market)),
+  ...tabbed(
     'themes/studio',
-    (_) => _later(_studio, () => studio.ThemeStudioScreen()),
+    (at) => later(
+      _studio,
+      () => studio.ThemeStudioScreen(tab: at['tab'], onTab: (tab) => at.move(AppPaths.themeStudio(tab))),
+    ),
     width: 1240,
     narrow: NarrowPanel.sheet,
   ),
-  OverPage('my-agents', (_) => _later(_myAgents, () => my_agents.MyAgentsPage(), accent: ColorProps.market)),
-  OverPage('music', (_) => const MusicLibraryPage()),
-  OverPage('following', (_) => const PlaceAccent(ColorProps.feed, child: FollowingPage())),
-  OverPage('channels', (at) => ChannelsPage(choices: at.known is NetworkSearch ? at.known! as NetworkSearch : null)),
-  OverPage('tasks', (_) => const TasksPanel(), closeLabel: (l) => l.closeTasks),
-  OverPage('requests', (_) => const RequestsPanel(), width: 720, narrow: NarrowPanel.sheet),
+  ...tabbed(
+    'my-agents',
+    (at) => later(
+      _myAgents,
+      () => my_agents.MyAgentsPage(tab: at['tab'], onTab: (tab) => at.move(AppPaths.myAgents(tab))),
+      accent: ColorProps.market,
+    ),
+  ),
   OverPage(
+    'my-agents/:id/chat',
+    (at) => later(
+      _myAgents,
+      () => BotPage(
+        id: at['id'],
+        known: at.known,
+        builder: (bot) => my_agents.AgentChatSheet(bot: bot),
+      ),
+      accent: ColorProps.market,
+    ),
+    narrow: NarrowPanel.sheet,
+  ),
+  OverPage('music', (_) => const MusicLibraryPage()),
+  OverPage('music/player', (_) => const MusicPlayerPage(), shape: OverShape.window),
+  OverPage('music/queue', (_) => const MusicQueue(), narrow: NarrowPanel.sheet),
+  ...tabbed(
+    'following',
+    (at) => PlaceAccent(
+      ColorProps.feed,
+      child: FollowingPage(tab: at['tab'], onTab: (tab) => at.move(AppPaths.following(tab))),
+    ),
+  ),
+  OverPage('channels', (at) => ChannelsPage(choices: at.known is NetworkSearch ? at.known! as NetworkSearch : null)),
+  ...tabbed(
+    'tasks',
+    (at) => TasksPanel(tab: at['tab'], onTab: (tab) => at.move(AppPaths.tasks(tab))),
+    closeLabel: (l) => l.closeTasks,
+  ),
+  OverPage('requests', (_) => const RequestsPanel(), width: 720, narrow: NarrowPanel.sheet),
+  ...tabbed(
     'widgets',
-    (_) => const WidgetsLibrary(),
+    (at) => WidgetsLibrary(space: at['tab'], onSpace: (space) => at.move(AppPaths.widgets(space))),
     width: 980,
     narrow: NarrowPanel.sheet,
     closeLabel: (l) => l.closeWidgetsLibrary,
   ),
-  OverPage('messengers', (_) => settingsPage(SettingsPane.messengers), closeLabel: (l) => l.data('Close messengers')),
   OverPage(
+    'messengers',
+    (_) => settingsPage(SettingsPane.messengers),
+    closeLabel: (l) => l.data('Close messengers'),
+    under: [
+      OverPage(
+        'connect/:network',
+        (at) => ConnectPage(id: at['network'], local: at['on'] == 'device', known: at.known),
+        shape: OverShape.form,
+      ),
+    ],
+  ),
+  ...tabbed(
     'notifications',
-    (_) => const NotificationsPage(),
+    (at) => NotificationsPage(tab: at['tab'], onTab: (tab) => at.move(AppPaths.notifications(tab))),
     width: 400,
     edge: DockedEdge.leading,
     narrow: NarrowPanel.lowSheet,
     closeLabel: (l) => l.closeNotifications,
   ),
-  OverPage('devices', (_) => _later(_devices, () => devices.DevicesPanel()), narrow: NarrowPanel.sheet),
-  OverPage(
-    'search',
-    (at) =>
-        workspace.searchPage(query: at['q'], spaceId: at['space'], name: at.known is String ? at.known! as String : ''),
-    width: 920,
-    narrow: NarrowPanel.sheet,
-    closeLabel: (l) => l.closeExplore,
-  ),
+  OverPage('setup', (_) => const SetupPanel(), narrow: NarrowPanel.sheet),
+  OverPage('shared-folders', (_) => const SharedFoldersPanel(), narrow: NarrowPanel.sheet),
+  OverPage('devices', (_) => later(_devices, () => devices.DevicesPanel()), narrow: NarrowPanel.sheet),
+  for (final path in const ['search', 'search/:tab', 'search/:scope/:tab'])
+    OverPage(
+      path,
+      (at) => workspace.searchPage(
+        query: at['q'],
+        spaceId: at['space'],
+        name: at.known is String ? at.known! as String : '',
+        tab: [if (at['scope'].isNotEmpty) at['scope'], at['tab']].join('/'),
+        onAsked: (query, tab) => at.move(AppPaths.find(query: query, space: at['space'], tab: tab)),
+      ),
+      width: 920,
+      narrow: NarrowPanel.sheet,
+      closeLabel: (l) => l.closeExplore,
+    ),
   for (final area in AccountArea.values)
     OverPage(
       'account/${area.name}',
@@ -219,38 +203,36 @@ List<OverPage> overPages() => [
   for (final path in const ['developer', 'developer/:page'])
     OverPage(
       path,
-      (at) => _later(
+      (at) => later(
         _developer,
-        () => Builder(
-          builder: (context) => developer.DeveloperConsole(
-            page: at['page'],
-            onPage: (page) => AppRoutes.current.move(context, AppPaths.developer(page)),
-          ),
-        ),
+        () => developer.DeveloperConsole(page: at['page'], onPage: (page) => at.move(AppPaths.developer(page))),
       ),
-      fills: true,
+      shape: OverShape.window,
     ),
   for (final path in const ['admin', 'admin/:page'])
     OverPage(
       path,
-      (at) => _adminPage(
-        (context) => admin.AdminScreen(
-          page: at['page'],
-          onPage: (page) => AppRoutes.current.move(context, AppPaths.admin(page)),
-        ),
-      ),
-      fills: true,
+      (at) => _adminPage(() => admin.AdminScreen(page: at['page'], onPage: (page) => at.move(AppPaths.admin(page)))),
+      shape: OverShape.window,
       under: path == 'admin' ? const [] : _adminDetails,
     ),
 ];
 
-/// All of them with their whole address, those under another page too.
-Iterable<(String, OverPage)> everyOverPage() sync* {
-  for (final page in overPages()) {
-    yield (page.path, page);
-    for (final next in page.under) {
-      yield ('${page.path}/${next.path}', next);
-    }
+/// The pages that open over the list of chats, which is under them also when a
+/// link leads there. Their address goes on from the list's.
+List<OverPage> chatListPages() => [OverPage('new', (_) => const NewChatSheet(), narrow: NarrowPanel.sheet)];
+
+/// All of them with their whole address.
+Iterable<(String, OverPage)> everyOverPage() => [
+  ..._withAddress('', overPages()),
+  ..._withAddress('chats/', chatListPages()),
+  ..._withAddress('chats/:network/:chat/', messengerChatPages()),
+];
+
+Iterable<(String, OverPage)> _withAddress(String before, List<OverPage> pages) sync* {
+  for (final page in pages) {
+    yield ('$before${page.path}', page);
+    yield* _withAddress('$before${page.path}/', page.under);
   }
 }
 
@@ -262,27 +244,26 @@ final _adminDetails = [
       path,
       (at) => switch (at['page']) {
         'users' => _adminPage(
-          (context) => admin.UserPage(
+          () => admin.UserPage(
             id: at['id'],
             known: at.row,
             tab: at['tab'],
-            onTab: (tab) => AppRoutes.current.move(context, AppPaths.adminUser(at['id'], tab: tab), known: at.known),
+            onTab: (tab) => at.move(AppPaths.adminUser(at['id'], tab: tab)),
           ),
         ),
+        'developer-api' when at['tab'].isEmpty => _adminPage(() => admin.DeveloperOrgPage(id: at['id'], known: at.row)),
         'projects' => _adminPage(
-          (context) => admin.ProjectPage(
+          () => admin.ProjectPage(
             id: at['id'],
             known: at.row,
             tab: at['tab'],
-            onTab: (tab) => AppRoutes.current.move(context, AppPaths.adminProject(at['id'], tab: tab), known: at.known),
+            onTab: (tab) => at.move(AppPaths.adminProject(at['id'], tab: tab)),
           ),
         ),
         _ => const NotFoundPage(),
       },
-      fills: true,
+      shape: OverShape.window,
     ),
 ];
 
-Widget _adminPage(WidgetBuilder page) => AdminOnly(
-  child: _later(_admin, () => Builder(builder: page), accent: ColorProps.admin),
-);
+Widget _adminPage(Widget Function() page) => AdminOnly(child: later(_admin, page, accent: ColorProps.admin));

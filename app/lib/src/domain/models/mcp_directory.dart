@@ -155,7 +155,7 @@ class GlamaFilter {
 }
 
 /// The filters to offer: "All", then each way the directory sorts servers by
-/// sign-in (read from it, never assumed).
+/// sign-in (read from it, never assumed), by its name there, such as `oauth2`.
 List<({String id, String label, List<String> attributes})> authFilters(List<GlamaFilter> attributes) {
   String short(GlamaFilter a) {
     final key = a.key.substring('auth:'.length);
@@ -171,7 +171,7 @@ List<({String id, String label, List<String> attributes})> authFilters(List<Glam
   return [
     (id: 'all', label: appL10n.all, attributes: const <String>[]),
     for (final a in attributes)
-      if (a.key.startsWith('auth:')) (id: a.key, label: short(a), attributes: [a.key]),
+      if (a.key.startsWith('auth:')) (id: a.key.substring('auth:'.length), label: short(a), attributes: [a.key]),
   ];
 }
 

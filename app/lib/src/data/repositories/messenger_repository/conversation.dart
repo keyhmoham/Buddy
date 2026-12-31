@@ -164,8 +164,11 @@ mixin _MessengerConversation on _MessengerBase {
     _notify();
   }
 
+  /// The page of [chatId] goes to [m]: at once where it is open, else when it opens.
   void goTo(String chatId, BridgedMessage m) {
-    if (m.id.isNotEmpty) _goTo[chatId] = m;
+    if (m.id.isEmpty) return;
+    _goTo[chatId] = m;
+    _notify();
   }
 
   /// The message left for [chatId] by [goTo], once.

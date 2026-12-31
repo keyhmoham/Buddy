@@ -25,13 +25,13 @@ class HomeBar extends ConsumerWidget {
       compact: compact,
       anchored: anchored,
       feed: true,
-      onOpenNotifications: () => unawaited(AppRoutes.current.open(context, AppPaths.notifications)),
+      onOpenNotifications: () => unawaited(AppRoutes.current.open(context, AppPaths.notifications())),
       handle: session.session?.handle ?? '',
       accountId: session.accountId,
       avatar: ref.read(tootiServiceProvider).avatarImage(session.avatar),
       // The profile and the administration are in the settings; the pinned
       // windows are not.
-      onOpenWidgetsLibrary: () => unawaited(AppRoutes.current.open(context, AppPaths.widgets)),
+      onOpenWidgetsLibrary: () => unawaited(AppRoutes.current.open(context, AppPaths.widgets())),
     );
   }
 }

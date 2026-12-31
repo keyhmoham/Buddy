@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,21 +37,35 @@ const exploreKey = ValueKey('explore');
 /// The search at an address: over the whole of Tooti, or over the space
 /// [spaceId], called [name] where that is known.
 class SearchPage extends ConsumerWidget {
-  const SearchPage({super.key, this.query = '', this.spaceId = '', this.name = ''});
+  const SearchPage({super.key, this.query = '', this.spaceId = '', this.name = '', this.tab = '', this.onAsked});
   final String query, spaceId, name;
+
+  /// See [SearchPanel.tab] and [SearchPanel.onAsked].
+  final String tab;
+  final void Function(String query, String tab)? onAsked;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (spaceId.isEmpty) return SearchPanel(key: exploreKey, workspace: '', feed: true, initialQuery: query);
+    if (spaceId.isEmpty) {
+      return SearchPanel(key: exploreKey, workspace: '', feed: true, initialQuery: query, tab: tab, onAsked: onAsked);
+    }
     final space = name.isNotEmpty
         ? name
         : ref.watch(mySpacesProvider).value?.where((s) => s.id == spaceId).firstOrNull?.name ?? '';
-    return SearchPanel(workspace: space, spaceId: spaceId, initialQuery: query);
+    return SearchPanel(workspace: space, spaceId: spaceId, initialQuery: query, tab: tab, onAsked: onAsked);
   }
 }
 
 class SearchPanel extends StatefulWidget {
-  const SearchPanel({super.key, required this.workspace, this.spaceId = '', this.feed = false, this.initialQuery = ''});
+  const SearchPanel({
+    super.key,
+    required this.workspace,
+    this.spaceId = '',
+    this.feed = false,
+    this.initialQuery = '',
+    this.tab = '',
+    this.onAsked,
+  });
   final String workspace;
   final String spaceId;
 
@@ -58,6 +73,17 @@ class SearchPanel extends StatefulWidget {
   /// sections, without the space/explore tab bar.
   final bool feed;
   final String initialQuery;
+
+  /// The section it is on, such as `users`; for the search over all of Tooti
+  /// from inside a space with [everywhere] before it (`everywhere/users`). The
+  /// first for any other word.
+  final String tab;
+
+  /// The person went to another section, or looks for other words.
+  final void Function(String query, String tab)? onAsked;
+
+  static const everywhere = 'everywhere';
+
   @override
   State<SearchPanel> createState() => _SearchPanelState();
 }
@@ -78,14 +104,59 @@ class _SearchPanelState extends State<SearchPanel> with SingleTickerProviderStat
   @override
   void initState() {
     super.initState();
-    tabs = TabController(length: 2, vsync: this, initialIndex: 0)
+    tabs = TabController(length: 2, vsync: this)
       ..addListener(() {
-        if (!tabs.indexIsChanging) setState(() {});
+        if (tabs.indexIsChanging || _following) return;
+        setState(() {});
+        _say();
       });
+    _show(widget.tab);
+  }
+
+  @override
+  void didUpdateWidget(SearchPanel old) {
+    super.didUpdateWidget(old);
+    if (widget.tab != old.tab && widget.tab != _tab) _show(widget.tab);
+  }
+
+  /// The address follows the words once the person pauses.
+  Timer? _saying;
+
+  /// The tabs turn because the address did.
+  bool _following = false;
+
+  void _show(String tab) {
+    final parts = tab.split('/');
+    final inside = !widget.feed && parts.first != SearchPanel.everywhere;
+    final sections = widget.feed
+        ? feedSections
+        : inside
+        ? local
+        : global;
+    final section = math.max(0, sections.indexWhere((s) => AppPaths.slug(s) == parts.last));
+    inside ? localSection = section : globalSection = section;
+    if (widget.feed) return;
+    _following = true;
+    tabs.index = inside ? 0 : 1;
+    _following = false;
+  }
+
+  /// What the address calls the section that is open.
+  String get _tab {
+    final section = _local ? localSection : globalSection;
+    final name = section == 0 ? '' : AppPaths.slug(_sections[section]);
+    return widget.feed || _local ? name : [SearchPanel.everywhere, if (name.isNotEmpty) name].join('/');
+  }
+
+  void _say({bool now = true}) {
+    _saying?.cancel();
+    if (now) return widget.onAsked?.call(query.trim(), _tab);
+    _saying = Timer(const Duration(milliseconds: 400), _say);
   }
 
   @override
   void dispose() {
+    _saying?.cancel();
     searchField.dispose();
     tabs.dispose();
     super.dispose();
@@ -94,14 +165,16 @@ class _SearchPanelState extends State<SearchPanel> with SingleTickerProviderStat
   /// Whether the results are the space's own (the first tab inside a space).
   bool get _local => !widget.feed && tabs.index == 0;
 
+  List<String> get _sections => widget.feed
+      ? feedSections
+      : _local
+      ? local
+      : global;
+
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 600;
-    final sections = widget.feed
-        ? feedSections
-        : _local
-        ? local
-        : global;
+    final sections = _sections;
     final selected = _local ? localSection : globalSection;
     // Outside a space there is nothing to scope the search to.
     final scope = widget.feed
@@ -129,20 +202,20 @@ class _SearchPanelState extends State<SearchPanel> with SingleTickerProviderStat
           SoftSearchField(
             controller: searchField,
             autofocus: true,
-            onChanged: (value) => setState(() => query = value),
+            onChanged: (value) {
+              setState(() => query = value);
+              _say(now: false);
+            },
             hintText: _local ? context.l10n.search3(widget.workspace) : context.l10n.searchAllOfTooti,
           ),
           SizedBox(height: context.space(9)),
           _SearchSectionNav(
             sections: sections,
             selected: selected,
-            onSelect: (value) => setState(() {
-              if (_local) {
-                localSection = value;
-              } else {
-                globalSection = value;
-              }
-            }),
+            onSelect: (value) {
+              setState(() => _local ? localSection = value : globalSection = value);
+              _say();
+            },
           ),
           if (inSheet) ?scope,
         ],

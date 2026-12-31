@@ -5,7 +5,6 @@ import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/error_text.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../data/providers.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/panel_scaffold.dart';
 import '../../../design/widgets/settings_kit.dart';
@@ -36,7 +35,7 @@ Future<Map<String, dynamic>?> runAction(
 }
 
 /// What [read] answers, drawn by [body]: in a page of Settings, or in a panel
-/// of its own ([openPanel]).
+/// of its own.
 class LoadedPanel extends ConsumerWidget {
   const LoadedPanel({super.key, required this.title, required this.read, required this.body, this.embedded = false});
 
@@ -74,7 +73,3 @@ class LoadedPanel extends ConsumerWidget {
     );
   }
 }
-
-/// Opens a [LoadedPanel] over the page.
-Future<void> openPanel(BuildContext context, Widget panel) =>
-    showAdaptivePanel<void>(context, panel, maxWidth: 560, maxHeight: 720);

@@ -10,7 +10,6 @@ import '../../../../domain/models/messenger_find.dart';
 import '../../data/stories_seen.dart';
 import '../found/found_actions.dart';
 import 'story_rings.dart';
-import 'story_viewer.dart';
 
 /// The stories on a profile, the same for everyone and every network: a ring around the picture for what was told in the
 /// last day, and a row of those that stay.
@@ -38,7 +37,7 @@ class _Ringed extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final fresh = isFresh(today, ref.watch(storiesSeenProvider));
-    void open() => unawaited(openStories(context, [today], 0, actions, atHome: true));
+    void open() => unawaited(actions.openStories(context, [today], 0, atHome: true));
     return Semantics(
       button: true,
       onTap: open,
@@ -68,7 +67,7 @@ class _Kept extends StatelessWidget {
         api: actions.search.repo.api,
         fresh: const {},
         badges: false,
-        onOpen: (i) => unawaited(openStories(context, kept, i, actions, atHome: true)),
+        onOpen: (i) => unawaited(actions.openStories(context, kept, i, atHome: true)),
       ),
     );
   }

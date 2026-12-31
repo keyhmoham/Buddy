@@ -54,26 +54,6 @@ mixin _ChatListActions on _ChatListBase {
     }
   }
 
-  Future<void> _newChat() async {
-    final picked = await showNewChat(context);
-    if (picked == null || !mounted) return;
-    // Someone on a connected messenger: the same list, a different way to start the chat.
-    if (picked is NewChatPick) {
-      final chat = await startNetworkChat(context, picked);
-      if (chat != null && mounted) _open(chat);
-      return;
-    }
-    final peer = picked as String;
-    try {
-      final chat = await _does.openDirect(peer);
-      if (!mounted) return;
-      _open(chat);
-    } catch (e) {
-      if (!mounted) return;
-      context.showMessage(context.l10n.couldNotStartChat(errorText(e)));
-    }
-  }
-
   /// Makes the room the new-room-or-group page asked for, and opens it.
   /// The page closes first, so the room opens over the list and not over the form.
   Future<bool> _newSpaceNamed(String name, void Function(Workspace) made) async {
@@ -124,7 +104,7 @@ mixin _ChatListActions on _ChatListBase {
         _open(chat);
       }
     } else if (picked == 'chat') {
-      await _newChat();
+      await AppRoutes.current.open(context, AppPaths.newChat);
     }
   }
 }

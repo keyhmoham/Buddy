@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +24,13 @@ import 'tool_avatar.dart';
 /// The widgets and windows the person pinned: one tab per workspace, each a
 /// grid of what is pinned on that space's desk.
 class WidgetsLibrary extends ConsumerWidget {
-  const WidgetsLibrary({super.key});
+  const WidgetsLibrary({super.key, this.space = '', this.onSpace});
+
+  /// The space whose tab it is on; the first for any other id.
+  final String space;
+
+  /// The person went to the tab of another space.
+  final ValueChanged<String>? onSpace;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,11 +41,15 @@ class WidgetsLibrary extends ConsumerWidget {
       child: DefaultTabController(
         key: ValueKey(spaces.length),
         length: spaces.length,
-        child: SheetBody(
-          top: _top(context, ref, spaces),
-          // The lists lie in the pages of the tabs.
-          depth: 1,
-          body: _body(context, read),
+        child: _TabAt(
+          index: math.max(0, spaces.indexWhere((s) => s.id == space)),
+          onTab: (i) => onSpace?.call(i == 0 ? '' : spaces[i].id),
+          child: SheetBody(
+            top: _top(context, ref, spaces),
+            // The lists lie in the pages of the tabs.
+            depth: 1,
+            body: _body(context, read),
+          ),
         ),
       ),
     );
@@ -109,6 +120,61 @@ class WidgetsLibrary extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Keeps the tabs around it on [index], and says when the person goes to
+/// another, by a tap or a swipe.
+class _TabAt extends StatefulWidget {
+  const _TabAt({required this.index, required this.onTab, required this.child});
+  final int index;
+  final ValueChanged<int> onTab;
+  final Widget child;
+
+  @override
+  State<_TabAt> createState() => _TabAtState();
+}
+
+class _TabAtState extends State<_TabAt> {
+  TabController? _tabs;
+  int _said = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final tabs = DefaultTabController.of(context);
+    if (tabs == _tabs) return;
+    _tabs?.removeListener(_turned);
+    _tabs = tabs;
+    _follow();
+    tabs.addListener(_turned);
+  }
+
+  @override
+  void didUpdateWidget(_TabAt old) {
+    super.didUpdateWidget(old);
+    if (widget.index != old.index) _follow();
+  }
+
+  void _follow() {
+    if (widget.index >= _tabs!.length) return;
+    _said = widget.index;
+    _tabs!.index = widget.index;
+  }
+
+  void _turned() {
+    final tabs = _tabs!;
+    if (tabs.indexIsChanging || tabs.index == _said) return;
+    widget.onTab(_said = tabs.index);
+  }
+
+  @override
+  void dispose() {
+    _tabs?.removeListener(_turned);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _SpacePins extends ConsumerWidget {

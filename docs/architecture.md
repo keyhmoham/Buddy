@@ -161,6 +161,5 @@ Look here before writing a new one:
   the answer to a button. They work and are tested as they are. The architecture
   test holds their number: it may only go down, so move one when you change its
   page.
-* The detail pages inside other pages (one of the person's agents, one key of the
-  developer console) have no address of their own: a link leads to the page they
-  open from.
+* The published frontend that the developer console shows has no address of its
+  own: a link leads to the page of the platform.

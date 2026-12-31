@@ -9,31 +9,32 @@ import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../data/services/messenger_api.dart';
 import '../../../../design/widgets/app_form.dart' show askFirst;
 import '../../../../design/widgets/app_sheet.dart';
-import '../../../../design/widgets/docked_panel.dart';
 import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/gateway_exception.dart';
-import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../../../../domain/models/messenger_group.dart';
 import '../../../../domain/models/messenger_message.dart';
 import '../../../../shared/navigation/app_paths.dart';
 import '../../../../shared/navigation/app_routes.dart';
-import '../bridged_summary.dart';
 import '../mini_app/mini_app_page.dart';
 import '../network_mark.dart';
+import '../open_chat.dart';
 import 'found_sheets.dart';
 import 'messenger_links.dart';
 import 'network_search.dart';
 
+/// Something found, with what can be done to it.
+typedef FoundHere = ({FoundAt found, FoundActions actions});
+
+/// The reels, on [start]; and the stories of [rings], on the one at [first].
+typedef ReelsHere = ({FoundAt? start, FoundActions actions});
+typedef StoriesHere = ({List<FoundAt> rings, int first, FoundActions actions, bool atHome});
+
 /// What a tap on something found does: a post opens on its own, a chat of the person opens, a public chat is looked at
 /// first, a mini app starts, and everything else a network shows is drawn on a page of Tooti's own.
 class FoundActions {
-  const FoundActions(this.search, {required this.page});
+  const FoundActions(this.search);
   final NetworkSearch search;
-
-  /// Draws the page of something found. Pages use these actions themselves,
-  /// so the page is handed in; see `found_page.dart`.
-  final Widget Function(FoundAt f, FoundActions actions) page;
 
   MessengerRepository get _repo => search.repo;
   MessengerFinder get _finder => search.finder;
@@ -65,13 +66,15 @@ class FoundActions {
     if (h.suspicious && !await _sure(context, h)) return;
     if (!context.mounted) return;
     try {
-      if (h.chatId.isNotEmpty && h.open != 'app') return await _openChat(context, h.chatId, at: h.message);
+      if (h.chatId.isNotEmpty && h.open != 'app') {
+        return await openMessengerChat(context, _repo, h.chatId, at: h.message);
+      }
       switch (h.open) {
         case 'chat':
-          await _openChat(context, h.chatId);
+          await openMessengerChat(context, _repo, h.chatId);
         case 'start':
           final chat = await _finder.startFound(platform, login, h.id);
-          if (context.mounted) await _openChat(context, chat);
+          if (context.mounted) await openMessengerChat(context, _repo, chat);
         case 'peek':
           await _look(context, f);
         case 'app':
@@ -147,7 +150,46 @@ class FoundActions {
     );
   }
 
-  Future<void> _openPage(BuildContext context, FoundAt f) => showPageOrDock<void>(context, (_) => page(f, this));
+  Future<void> _openPage(BuildContext context, FoundAt f) =>
+      AppRoutes.current.open(context, address(f), known: here(f));
+
+  /// What a page of [f] opened from here starts with.
+  FoundHere here(FoundAt f) => (found: f, actions: this);
+
+  /// The address of the page of [f], on its tab [tab].
+  String address(FoundAt f, {String tab = ''}) =>
+      AppPaths.found(f.source.platform, f.hit.kind, f.hit.id, tab: tab, login: loginOf(f.source));
+
+  /// The account that an address has to name: none where the person has only
+  /// one on the network.
+  String loginOf(FindSource source) =>
+      search.sources.where((s) => s.platform == source.platform).length > 1 ? source.login : '';
+
+  /// The comments of a post: over it on a phone, beside it on a wide window,
+  /// where the video goes on in sight.
+  Future<void> openTalk(BuildContext context, FoundAt post) => AppRoutes.current.open(
+    context,
+    AppPaths.postTalk(post.source.platform, post.hit.id, login: loginOf(post.source)),
+    known: here(post),
+  );
+
+  /// The short videos of the person's networks, on [start] when a tap on that
+  /// one led here.
+  Future<void> openReels(BuildContext context, {FoundAt? start}) =>
+      AppRoutes.current.open(context, reelAddress(start), known: (start: start, actions: this));
+
+  String reelAddress(FoundAt? reel) => reel == null
+      ? AppPaths.reels()
+      : AppPaths.reels(network: reel.source.platform, id: reel.hit.id, login: loginOf(reel.source));
+
+  /// The stories of [rings], on the one at [at]; the others follow it.
+  /// [atHome]: they are opened from the page of who told them, so that is
+  /// where their name leads back to.
+  Future<void> openStories(BuildContext context, List<FoundAt> rings, int at, {bool atHome = false}) => AppRoutes
+      .current
+      .open(context, storyAddress(rings[at]), known: (rings: rings, first: at, actions: this, atHome: atHome));
+
+  String storyAddress(FoundAt ring) => AppPaths.stories(ring.source.platform, ring.hit.id, login: loginOf(ring.source));
 
   /// A link in something found. One to a page Tooti can draw opens here.
   Future<void> link(BuildContext context, String url) async {
@@ -177,7 +219,7 @@ class FoundActions {
         case LinkOpens.start:
           final id = await _finder.startFound(l.platform, source.login, l.target);
           if (id.isEmpty) return false;
-          if (context.mounted) await _openChat(context, id);
+          if (context.mounted) await openMessengerChat(context, _repo, id);
         case LinkOpens.look:
           await _look(
             context,
@@ -264,7 +306,7 @@ class FoundActions {
     if (!_canAct(context, f)) return;
     try {
       final id = await _finder.startFound(f.source.platform, f.source.login, f.hit.id);
-      if (context.mounted) await _openChat(context, id);
+      if (context.mounted) await openMessengerChat(context, _repo, id);
     } on GatewayException catch (e) {
       if (context.mounted) say(context, e.message);
     }
@@ -280,7 +322,7 @@ class FoundActions {
       return false;
     }
     try {
-      if (context.mounted) await _openChat(context, id);
+      if (context.mounted) await openMessengerChat(context, _repo, id);
     } on GatewayException {
       if (context.mounted) {
         say(
@@ -301,28 +343,6 @@ class FoundActions {
         await launchUrl(u, mode: LaunchMode.externalApplication).catchError((Object _) => false);
     if (!ok && context.mounted) say(context, inlineText(context, 'Could not open that link.', 'این پیوند باز نشد.'));
   }
-
-  /// A chat of the person. One the list has not brought yet is read by itself.
-  Future<void> _openChat(BuildContext context, String id, {BridgedMessage? at}) async {
-    if (id.isEmpty) return;
-    final chat = await _repo.find(id);
-    if (!context.mounted) return;
-    if (chat == null) {
-      return say(
-        context,
-        inlineText(
-          context,
-          'That chat is not here yet. Try again in a moment.',
-          'این گفتگو هنوز نرسیده است. کمی بعد دوباره امتحان کنید.',
-        ),
-      );
-    }
-    if (at != null) _repo.goTo(id, at);
-    _show(context, chat);
-  }
-
-  void _show(BuildContext context, BridgedChat chat) =>
-      AppRoutes.current.openChat(context, summaryOfBridged(chat, imageUrl: _repo.api.mediaUrl(chat.avatar) ?? ''));
 
   /// Shows a public chat with a Join button where the composer goes.
   Future<void> _look(BuildContext context, FoundAt f, {String message = ''}) async {
@@ -373,22 +393,23 @@ class FoundActions {
       return id;
     }
 
-    if (peek.joined) return _openChat(context, chat.id, at: at);
+    if (peek.joined) return openMessengerChat(context, _repo, chat.id, at: at);
     if (!peek.canRead) {
       final joined = await showAppSheet<String>(
         context,
         FoundInfoSheet(found: FoundAt(f.source, h), peek: peek, api: _repo.api, onJoin: peek.canJoin ? join : null),
       );
-      if (joined != null && joined.isNotEmpty && context.mounted) await _openChat(context, joined);
+      if (joined != null && joined.isNotEmpty && context.mounted) await openMessengerChat(context, _repo, joined);
       return;
     }
     _repo.visit(Visit(chat, join: join, onLeft: () => unawaited(_finder.forgetKept(chat.id))));
     if (at != null) _repo.goTo(chat.id, at);
-    _show(context, chat);
+    showMessengerChat(context, _repo, chat);
   }
 
   /// A message this device keeps: its chat opens.
-  Future<void> openKept(BuildContext context, KeptMessage k) => _openChat(context, k.chatId, at: k.message);
+  Future<void> openKept(BuildContext context, KeptMessage k) =>
+      openMessengerChat(context, _repo, k.chatId, at: k.message);
 
   Future<bool> _sure(BuildContext context, Found h) => askFirst(
     context,

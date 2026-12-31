@@ -9,6 +9,8 @@ import '../../../core/utils/error_text.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../domain/models/computer.dart';
+import '../../../shared/navigation/app_paths.dart';
+import '../../../shared/navigation/app_routes.dart';
 import 'computer_monitor.dart';
 import 'keep_awake.dart';
 import 'space_computer.dart';
@@ -59,17 +61,7 @@ class _ComputerSessionState extends ConsumerState<ComputerSession> {
     setState(() => _generation++);
   }
 
-  void _fullScreen() => Navigator.of(context, rootNavigator: true).push(
-    MaterialPageRoute<void>(
-      fullscreenDialog: true,
-      builder: (route) => Scaffold(
-        backgroundColor: Screen.glass,
-        body: SafeArea(
-          child: ComputerSession(spaceId: widget.spaceId, fullScreen: true, onClose: () => Navigator.of(route).pop()),
-        ),
-      ),
-    ),
-  );
+  void _fullScreen() => unawaited(AppRoutes.current.open(context, AppPaths.computer(widget.spaceId, full: true)));
 
   @override
   Widget build(BuildContext context) {

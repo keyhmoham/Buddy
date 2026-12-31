@@ -362,7 +362,7 @@ void main() {
           ],
     );
 
-    Future<void> openInfo(WidgetTester tester, GroupDetails d, {AvatarPicker? pick, List<String>? popped}) async {
+    Future<void> openInfo(WidgetTester tester, GroupDetails d, {AvatarPicker? pick}) async {
       phone(tester);
       await setUpRepo();
       api.groupDetails = d;
@@ -373,15 +373,12 @@ void main() {
             home: Builder(
               builder: (context) => Scaffold(
                 body: TextButton(
-                  onPressed: () async {
-                    final r = await Navigator.of(context).push<String>(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            GroupProfilePage(repo: repo, api: api, chatId: 'g1', pickPicture: pick ?? () async => null),
-                      ),
-                    );
-                    popped?.add('$r');
-                  },
+                  onPressed: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          GroupProfilePage(repo: repo, api: api, chatId: 'g1', pickPicture: pick ?? () async => null),
+                    ),
+                  ),
                   child: const Text('open'),
                 ),
               ),
@@ -554,8 +551,7 @@ void main() {
     });
 
     testWidgets('leaving asks first; Cancel leaves nothing, Leave leaves and closes the page', (tester) async {
-      final popped = <String>[];
-      await openInfo(tester, details(), popped: popped);
+      await openInfo(tester, details());
       await tester.ensureVisible(find.byKey(const ValueKey('leave-group')));
       await tester.tap(find.byKey(const ValueKey('leave-group')));
       await tester.pumpAndSettle();
@@ -569,7 +565,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Leave'));
       await tester.pumpAndSettle();
       expect(api.groupCalls, contains('leave:g1'));
-      expect(popped, [leftGroup]);
+      expect(find.byType(GroupProfilePage), findsNothing);
       expect(repo.chat('g1'), isNull, reason: 'the chat is gone from the list');
       await close(tester);
     });

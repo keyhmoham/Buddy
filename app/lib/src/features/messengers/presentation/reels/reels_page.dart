@@ -19,23 +19,15 @@ import '../found/found_actions.dart';
 import '../on_video.dart';
 import 'reel_view.dart';
 
-/// Opens the short videos of the person's networks, on [start] when a tap on that one led here.
-Future<void> openReels(BuildContext context, FoundActions actions, {FoundAt? start}) =>
-    Navigator.of(context, rootNavigator: true).push<void>(
-      PageRouteBuilder<void>(
-        pageBuilder: (_, _, _) => ReelsPage(actions: actions, start: start),
-        transitionDuration: context.motion(200),
-        reverseTransitionDuration: context.motion(160),
-        transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
-      ),
-    );
-
 /// Short videos one above the other, each filling the page and playing by itself: the one page of its kind, for every
 /// network that names `reels` among its places. Several networks take turns.
 class ReelsPage extends ConsumerStatefulWidget {
-  const ReelsPage({super.key, required this.actions, this.start});
+  const ReelsPage({super.key, required this.actions, this.start, this.onReel});
   final FoundActions actions;
   final FoundAt? start;
+
+  /// The person went on to another one.
+  final ValueChanged<FoundAt>? onReel;
 
   @override
   ConsumerState<ReelsPage> createState() => _ReelsPageState();
@@ -123,6 +115,7 @@ class _ReelsPageState extends ConsumerState<ReelsPage> {
                           itemCount: all.length,
                           onPageChanged: (i) {
                             setState(() => _at = i);
+                            widget.onReel?.call(all[i]);
                             if (i >= all.length - _ahead) unawaited(ref.read(_place.notifier).more());
                           },
                           itemBuilder: (context, i) => _frame(

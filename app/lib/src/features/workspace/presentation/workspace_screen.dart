@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,15 +20,14 @@ import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/floating_chat_header.dart';
-import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/glow_painter.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../design/widgets/workspace_panel_motion.dart';
 import '../../../domain/models/bot.dart';
 import '../../../shared/library_presence.dart';
 import '../../../shared/navigation/app_paths.dart';
 import '../../../shared/navigation/app_routes.dart';
+import '../../../shared/navigation/chat_parts.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/floating_app_bar_layout.dart';
@@ -42,13 +40,11 @@ import '../../conversation/presentation/widgets/room_chat_chrome.dart';
 import '../../desk/data/desk_api.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/desk_layout_switch.dart';
-import '../../files/presentation/file_viewer.dart';
 import '../../gadgets/presentation/gadgets.dart';
 import '../../gadgets/presentation/gadgets_overlay.dart';
-import '../../tools/presentation/app_frontend_screen.dart';
 import '../../tools/presentation/connect/add_app.dart';
 import '../../tools/presentation/connect/mcp_connect_form.dart';
-import '../../tools/presentation/tool_screen.dart';
+import 'library_scaffold.dart';
 import 'profile/space_profile.dart';
 import 'workspace.dart';
 import 'workspace_desk.dart';
@@ -57,11 +53,14 @@ import 'workspace_library.dart';
 import 'workspace_library_flyout.dart';
 import 'workspace_social.dart';
 
+export '../../tools/presentation/app_screen.dart';
+export 'profile/account_profile.dart' show AccountFollows;
 export 'profile/entity_profile.dart';
 // The rest of what opens with this part of the app, which loads when it is
 // first needed.
 export 'workspace_explore.dart';
 export 'workspace_search_cards.dart' show PostPage;
+export 'workspace_social.dart' show SpaceFeedPage;
 
 part 'workspace_screen/header.dart';
 part 'workspace_screen/layouts.dart';
@@ -124,11 +123,29 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
         deskController.hasContent &&
         !FeatureVisibility.hidden(FeatureVisibility.desk, _deskKey, deskController.state.version);
     if (has == _hasDesk || !mounted) return;
-    // The phone's pages start on the desk when it comes back, so the tabs and the page agree.
-    setState(() {
-      _hasDesk = has;
-      if (has) _mobilePage = 0;
-    });
+    if (has) {
+      // The pages of the phone are new: they start where the person is.
+      final before = mobilePages;
+      mobilePages = PageController(initialPage: _mobilePage);
+      WidgetsBinding.instance.addPostFrameCallback((_) => before.dispose());
+    }
+    setState(() => _hasDesk = has);
+    // It starts on the desk again when that comes back. Until the desk is read
+    // it is only not known yet, and the address may name a part of the page.
+    if (!has && deskController.loaded) parts.show(null);
+  }
+
+  /// Another part is shown: by the person, or by the address.
+  void _partChanged() {
+    if (!mounted) return;
+    setState(() {});
+    if (mobilePages.hasClients && !mobilePages.position.isScrollingNotifier.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && mobilePages.hasClients && !mobilePages.position.isScrollingNotifier.value) {
+          mobilePages.jumpToPage(_mobilePage);
+        }
+      });
+    }
   }
 
   void _chromeChanged() {
@@ -149,7 +166,14 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
     FeatureVisibility.listenable.addListener(_deskChanged);
     FeatureVisibility.listenable.addListener(_chromeChanged);
     _chrome.addListener(_chromeChanged);
+    parts.addListener(_partChanged);
     workspaceMotion.forward();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    parts.follow(context);
   }
 
   @override
@@ -204,6 +228,7 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
     FeatureVisibility.listenable.removeListener(_deskChanged);
     FeatureVisibility.listenable.removeListener(_chromeChanged);
     _chrome.removeListener(_chromeChanged);
+    parts.dispose();
     deskController.dispose();
     mobilePages.dispose();
     workspaceMotion.dispose();
@@ -220,15 +245,9 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
       controller: deskController,
       child: MouseRegion(
         onHover: (e) => setState(() => pointer = e.position),
-        child: Scaffold(
-          key: scaffoldKey,
-          drawer: compact
-              ? Drawer(
-                  backgroundColor: Colors.transparent,
-                  width: math.min(340, MediaQuery.sizeOf(context).width * .88),
-                  child: GlassDrawerSurface(child: SafeArea(child: _libraryPanel(floating: false))),
-                )
-              : null,
+        child: LibraryScaffold(
+          parts: parts,
+          library: compact ? (_) => SafeArea(child: _libraryPanel(floating: false)) : null,
           body: Stack(
             children: [
               if (compact && ThemeChrome.paintsAtmosphere(context))
@@ -299,8 +318,8 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
                                         child: KeyedSubtree(key: _chatKeyFor('d'), child: social),
                                       ),
                                 SpaceLibraryFlyout(
-                                  open: _libraryOpen,
-                                  onDismiss: () => setState(() => _libraryOpen = false),
+                                  open: parts.libraryOpen,
+                                  onDismiss: () => parts.openLibrary(open: false),
                                   builder: (_) => _libraryPanel(floating: true),
                                 ),
                               ],

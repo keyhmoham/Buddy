@@ -324,7 +324,7 @@ void main() {
             },
           ),
         );
-        unawaited(openChatProfile(page, repo: repo, api: api, chatId: 'chat7'));
+        openChatProfile(page, repo.chat('chat7')!);
         await settle(t);
         await settle(t);
         expect(find.bySemanticsLabel('New stories of Sara'), findsOneWidget);
@@ -381,7 +381,7 @@ void main() {
           next: cursor.isEmpty ? 'n' : '',
         );
       };
-      await start(t, Builder(builder: (context) => _Open((actions) => unawaited(openReels(context, actions)))));
+      await start(t, Builder(builder: (context) => _Open((actions) => unawaited(actions.openReels(context)))));
       await t.tap(find.text('open'));
       await settle(t);
       expect(asked, 2);
@@ -400,7 +400,7 @@ void main() {
       final reel = shot('r', medias: [clip('r')], text: 'Look');
       api.pages['place:reels'] = FoundPage(hits: [reel]);
       api.pages['post:r'] = FoundPage(about: reel, hits: [_comment('c1', 'So good')]);
-      await start(t, Builder(builder: (context) => _Open((actions) => unawaited(openReels(context, actions)))));
+      await start(t, Builder(builder: (context) => _Open((actions) => unawaited(actions.openReels(context)))));
       await t.tap(find.text('open'));
       await settle(t);
       await t.tap(find.bySemanticsLabel(RegExp('^Like')).first);
@@ -415,7 +415,7 @@ void main() {
 
     testWidgets('one that could not be read says why and is asked for again', (t) async {
       api.pages['place:reels'] = const GatewayException('x', 'Broken');
-      await start(t, Builder(builder: (context) => _Open((actions) => unawaited(openReels(context, actions)))));
+      await start(t, Builder(builder: (context) => _Open((actions) => unawaited(actions.openReels(context)))));
       await t.tap(find.text('open'));
       await settle(t);
       expect(find.text('Broken'), findsOneWidget);

@@ -60,7 +60,7 @@ class Directory extends PagedNotifier<GlamaPage> {
         .read(tootiServiceProvider)
         .glamaSearch(
           query: ask.words,
-          attributes: [if (ask.filter != 'all') ask.filter],
+          attributes: [if (ask.filter != 'all') 'auth:${ask.filter}'],
           after: before.lastOrNull?.next ?? '',
         );
     return (items: [page], more: page.hasMore);

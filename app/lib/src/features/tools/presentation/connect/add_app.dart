@@ -18,6 +18,8 @@ import '../../../../design/widgets/settings_kit.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../design/widgets/soft_search_field.dart';
 import '../../../../domain/models/mcp_directory.dart';
+import '../../../../shared/navigation/app_paths.dart';
+import '../../../../shared/navigation/app_routes.dart';
 import '../../../../shared/widgets/bot_avatar.dart';
 import '../../data/app_catalog.dart';
 import 'app_to_add.dart';
@@ -27,13 +29,9 @@ import 'mcp_sign_in.dart';
 
 /// Adds an app to the space [spaceId]: one of this node, one the person made,
 /// one of the directory, or one by its address. An app that runs with each
-/// person's own account asks them to sign in right after it is added. Returns
-/// whether something was added, however the sheet was closed.
-Future<bool> showAddApp(BuildContext context, {required String spaceId}) async {
-  var added = false;
-  await showAppForm<void>(context, AddAppSheet(spaceId: spaceId, onAdded: () => added = true));
-  return added;
-}
+/// person's own account asks them to sign in right after it is added.
+void openAddApp(BuildContext context, {required String spaceId}) =>
+    unawaited(AppRoutes.current.open(context, AppPaths.addApp(spaceId)));
 
 /// Why a server could not be added, in words a person can act on.
 String mcpAddFailure(Object error) {
@@ -57,9 +55,12 @@ String mcpAddFailure(Object error) {
 }
 
 class AddAppSheet extends ConsumerStatefulWidget {
-  const AddAppSheet({super.key, required this.spaceId, required this.onAdded});
+  const AddAppSheet({super.key, required this.spaceId, this.filter = '', this.onFilter});
   final String spaceId;
-  final VoidCallback onAdded;
+
+  /// Which apps of the directory are listed, and who hears of another choice.
+  final String filter;
+  final ValueChanged<String>? onFilter;
 
   @override
   ConsumerState<AddAppSheet> createState() => _AddAppSheetState();
@@ -75,6 +76,20 @@ class _AddAppSheetState extends ConsumerState<AddAppSheet> {
 
   /// Why an app was not added, said on its row.
   final _problems = <String, String>{};
+
+  /// The app's providers, for what ends after this sheet has closed.
+  late final ProviderContainer _providers;
+
+  /// Whoever shows what the space has reads it again.
+  void _added() => _providers
+    ..invalidate(spaceBotsProvider(widget.spaceId))
+    ..invalidate(spaceConnectionsProvider(widget.spaceId));
+
+  @override
+  void initState() {
+    super.initState();
+    _providers = ProviderScope.containerOf(context, listen: false);
+  }
 
   @override
   void dispose() {
@@ -109,13 +124,13 @@ class _AddAppSheetState extends ConsumerState<AddAppSheet> {
         problem = appL10n.signInWasCancelledSoWas(name);
         await service.removeBotFromSpace(widget.spaceId, app.id).catchError((_) {
           // It is still in the space; let the caller show it.
-          widget.onAdded();
+          _added();
         });
       }
     } catch (e) {
       problem = mcpAddFailure(e);
     }
-    if (problem == null) widget.onAdded();
+    if (problem == null) _added();
     if (!mounted) return;
     if (problem == null) return Navigator.pop(context);
     setState(() {
@@ -127,7 +142,7 @@ class _AddAppSheetState extends ConsumerState<AddAppSheet> {
   Future<void> _addByAddress() async {
     final added = await showAppForm<bool>(
       context,
-      _AddressForm(spaceId: widget.spaceId, onAdded: widget.onAdded),
+      _AddressForm(spaceId: widget.spaceId, onAdded: _added),
       maxWidth: 460,
     );
     if (added == true && mounted) Navigator.pop(context);
@@ -159,10 +174,9 @@ class _AddAppSheetState extends ConsumerState<AddAppSheet> {
             spaceId: widget.spaceId,
             words: _words,
             installed: ref.watch(installedServersProvider(widget.spaceId)).value ?? const {},
-            onInstalled: () {
-              widget.onAdded();
-              ref.invalidate(spaceBotsProvider(widget.spaceId));
-            },
+            filter: widget.filter,
+            onFilter: widget.onFilter,
+            onInstalled: _added,
           ),
           SectionTitle(context.l10n.notListed),
           ListCard(

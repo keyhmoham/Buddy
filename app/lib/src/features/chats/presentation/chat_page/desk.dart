@@ -16,10 +16,8 @@ mixin _ChatPageDesk on _ChatPageBase {
   void _deskChanged() {
     final has = _deskWanted;
     if (has == _hasDesk || !mounted) return;
-    setState(() {
-      _hasDesk = has;
-      if (!has) _surface = 1;
-    });
+    setState(() => _hasDesk = has);
+    if (!has) _parts.show(null);
   }
 
   /// The Work and Routines entries of the bar follow what the room has.
@@ -40,8 +38,5 @@ mixin _ChatPageDesk on _ChatPageBase {
   }
 
   @override
-  void _selectSurface(int value) {
-    if (_surface == value) return;
-    setState(() => _surface = value);
-  }
+  void _selectSurface(int value) => _parts.show(value == 0 ? ChatSurface.desk : null);
 }

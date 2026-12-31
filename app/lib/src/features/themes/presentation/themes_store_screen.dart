@@ -55,7 +55,7 @@ class _ThemesStoreScreenState extends ConsumerState<ThemesStoreScreen> {
   }
 
   Future<void> _openStudio() async {
-    await AppRoutes.current.open(context, AppPaths.themeStudio);
+    await AppRoutes.current.open(context, AppPaths.themeStudio());
     if (mounted) await _load();
   }
 

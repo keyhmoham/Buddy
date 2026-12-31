@@ -227,7 +227,7 @@ class _HitRowState extends ConsumerState<HitRow> {
       case HitKind.themes:
         await _act();
       case HitKind.tasks:
-        await AppRoutes.current.open(context, AppPaths.tasks);
+        await AppRoutes.current.open(context, AppPaths.tasks());
         if (!mounted) return;
         await ref.read(todayProvider.notifier).load();
     }

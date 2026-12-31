@@ -37,6 +37,8 @@ class HomeTabs extends ConsumerWidget {
     super.key,
     required this.slot,
     required this.onSelect,
+    required this.chatTab,
+    required this.onChatTab,
     required this.ask,
     required this.onAsked,
     required this.onOpenAssistant,
@@ -45,6 +47,10 @@ class HomeTabs extends ConsumerWidget {
   /// The tab that shows, by the name a theme knows it by ([FeatureSlots]).
   final String slot;
   final ValueChanged<String> onSelect;
+
+  /// See [MessengerPanel.tab] and [MessengerPanel.onTab].
+  final String? chatTab;
+  final ValueChanged<String> onChatTab;
 
   /// See [ExplorePage.ask] and [ExplorePage.onAsked].
   final ExploreAsk? ask;
@@ -127,7 +133,7 @@ class HomeTabs extends ConsumerWidget {
   }) => switch (slot) {
     FeatureSlots.homeChats => Padding(
       padding: EdgeInsets.only(top: status),
-      child: MessengerPanel(topContentInset: barInset, bell: const NotificationsBell()),
+      child: MessengerPanel(topContentInset: barInset, bell: const NotificationsBell(), tab: chatTab, onTab: onChatTab),
     ),
     FeatureSlots.homeExplore => ExplorePage(
       ask: ask,

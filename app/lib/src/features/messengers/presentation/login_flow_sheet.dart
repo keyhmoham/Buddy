@@ -11,7 +11,6 @@ import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/quiet_list.dart';
@@ -28,29 +27,15 @@ import 'login/remote_window.dart';
 import 'login_flow_parts.dart';
 import 'platform_traits.dart';
 
-/// Connects an account of [platform]: the gateway hands over the bridge's own
-/// login, one step at a time, and this draws each step. It never knows what a
-/// network's login is like; it knows the few kinds of step there are (a form,
-/// something to scan and wait on, a web page, done). Returns true once an
-/// account was connected.
-Future<bool> showLoginFlow(
-  BuildContext context,
-  MessengerApi api,
-  MessengerPlatform platform, {
-  LoginSignIn signIn = LoginSignIn.auto,
-  bool local = false,
-}) async {
-  final done = await showAppForm<bool>(
-    context,
-    LoginFlowSheet(api: api, platform: platform, signIn: signIn, local: local),
-  );
-  return done ?? false;
-}
-
 /// How a step that wants a web sign-in is done: on the network's own page (a web view, or the
 /// node's browser where the app cannot read cookies), or only by pasting.
 enum LoginSignIn { auto, pasteOnly }
 
+/// Connects an account of [platform]: the gateway hands over the bridge's own
+/// login, one step at a time, and this draws each step. It never knows what a
+/// network's login is like; it knows the few kinds of step there are (a form,
+/// something to scan and wait on, a web page, done). Closes with true once an
+/// account was connected.
 class LoginFlowSheet extends StatefulWidget {
   const LoginFlowSheet({
     super.key,
@@ -58,7 +43,11 @@ class LoginFlowSheet extends StatefulWidget {
     required this.platform,
     this.signIn = LoginSignIn.auto,
     this.local = false,
+    this.onConnected,
   });
+
+  /// An account was connected, and this is about to close.
+  final VoidCallback? onConnected;
 
   /// Connect the network's client on this device (a plugin), not through the node's bridge.
   final bool local;
@@ -156,6 +145,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
       _busy = false;
     });
     if (step.done) {
+      widget.onConnected?.call();
       Navigator.of(context).maybePop(true);
     } else if (step.type == 'display_and_wait') {
       // Nothing to type: ask the bridge to say when it is over (it holds the call).

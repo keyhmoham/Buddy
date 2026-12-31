@@ -25,7 +25,6 @@ import '../../../design/tokens/app_spacing.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_sheet.dart';
-import '../../../design/widgets/docked_panel.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/found_at.dart';
@@ -38,6 +37,7 @@ import '../../../domain/models/room_message.dart';
 import '../../../shared/library_presence.dart';
 import '../../../shared/navigation/app_paths.dart';
 import '../../../shared/navigation/app_routes.dart';
+import '../../../shared/navigation/chat_parts.dart';
 import '../../conversation/data/chat_helpers.dart';
 import '../../conversation/presentation/widgets/body_framing.dart';
 import '../../conversation/presentation/widgets/room_chat.dart';
@@ -59,15 +59,14 @@ import 'chat/people_names.dart';
 import 'chat/room_adapter.dart';
 import 'chat_clear.dart';
 import 'chat_media_list.dart';
-import 'chat_search_screen.dart';
-import 'found/found_page.dart';
+import 'found/found_actions.dart';
 import 'found/found_sheets.dart';
 import 'found/messenger_links.dart';
 import 'found/network_search.dart';
 import 'mini_app/mini_app_page.dart';
 import 'mini_app/telegram_links.dart';
+import 'open_chat.dart';
 import 'profile/chat_profile.dart';
-import 'profile/group_profile.dart';
 
 part 'bridged_room_page/agents.dart';
 part 'bridged_room_page/bots.dart';
@@ -118,7 +117,7 @@ class BridgedRoomPage extends ConsumerStatefulWidget {
 class _BridgedRoomPageState extends _BridgedRoomPageBase
     with _BridgedRoomPageSending, _BridgedRoomPageAgents, _BridgedRoomPageBots, _BridgedRoomPageLibrary {
   /// Opens another chat of the same account.
-  void _openChat(BridgedChat chat) => AppRoutes.current.openChat(context, summaryOfBridged(chat));
+  void _openChat(BridgedChat chat) => showMessengerChat(context, widget.repo, chat);
 
   /// A thread started under a message is a chat of its own.
   @override
@@ -196,24 +195,26 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
     _makeAgent();
   }
 
-  Future<void> _searchChat() async {
-    final m = await showPageOrDock<BridgedMessage>(
-      context,
-      (_) => ChatSearchScreen(repo: widget.repo, api: widget.api, chatId: widget.chatId),
-    );
-    if (m != null && mounted) await _goTo(m);
-  }
+  Future<void> _searchChat() =>
+      AppRoutes.current.open(context, AppPaths.chatSearch(_chat?.platform ?? '', widget.chatId));
 
   @override
   Future<bool> _openHere(Uri u) async {
     final api = widget.api;
     if (api is! MessengerFinder || messengerLinkOf(u) == null) return false;
     final links = _links ??= NetworkSearch(widget.repo, api as MessengerFinder);
-    return foundActions(links).openLink(context, u, login: _chat?.loginId ?? '');
+    return FoundActions(links).openLink(context, u, login: _chat?.loginId ?? '');
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _parts.follow(context);
   }
 
   @override
   void dispose() {
+    _parts.dispose();
     _links?.dispose();
     _chrome.removeListener(_redraw);
     FeatureVisibility.listenable.removeListener(_redraw);
@@ -236,38 +237,9 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
   void _changed() {
     if (!mounted) return;
     _makeAgent();
+    // A message was chosen in a search of the chat.
+    if (widget.repo.takeGoTo(widget.chatId) case final chosen?) unawaited(_goTo(chosen));
     setState(() {});
-  }
-
-  /// The profile of the chat, or of one person seen in it ([userId]); a group's page also manages the group.
-  Future<void> _openProfile(BridgedChat chat, {String userId = ''}) async {
-    final r = await openChatProfile(
-      context,
-      repo: widget.repo,
-      api: widget.api,
-      chatId: chat.id,
-      userId: userId,
-      onMessage: _openDirect,
-    );
-    if (r == leftGroup && mounted) AppRoutes.current.go(context, AppPaths.chats);
-  }
-
-  /// Opens the direct chat made from a participant's profile.
-  Future<void> _openDirect(String chatId) async {
-    final BridgedChat? chat;
-    try {
-      chat = await widget.repo.find(chatId);
-    } on GatewayException catch (e) {
-      return say(e.message);
-    }
-    if (!mounted) return;
-    if (chat != null) return _openChat(chat);
-    say(
-      inLanguage(
-        'The chat was made, but is not here yet. Try again in a moment.',
-        'گفتگو ساخته شد ولی هنوز نرسیده است. کمی بعد دوباره امتحان کنید.',
-      ),
-    );
   }
 
   Future<void> _chatPref(BridgedChat chat, String what) async {
@@ -346,11 +318,12 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
     final summary = summaryOfBridged(chat, imageUrl: widget.api.mediaUrl(chat.avatar) ?? '');
     return ChatShell(
       controller: _shell,
+      parts: _parts,
       embedded: widget.embedded,
       chatOnly: _join != null,
       title: chat.title,
       subtitle: bridgedStatusLine(context, chat, _platformName, _presence),
-      onTitleTap: isLocalChat(chat.id) ? null : () => unawaited(_openProfile(chat)),
+      onTitleTap: isLocalChat(chat.id) ? null : () => openChatProfile(context, chat),
       avatarBuilder: (size) => bridgedFace(chat, summary, size),
       spaceId: agent?.spaceId ?? '',
       roomId: agent?.roomId ?? '',
@@ -399,7 +372,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
             : (m) {
                 final who = byId[m.id]?.sender;
                 if (who != null && !who.me && who.id.isNotEmpty) {
-                  unawaited(_openProfile(chat, userId: chat.kind == 'dm' ? '' : who.id));
+                  openChatProfile(context, chat, userId: chat.kind == 'dm' ? '' : who.id);
                 }
               },
         onTyping: () => unawaited(repo.typing(chat.id, on: true)),

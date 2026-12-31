@@ -48,8 +48,14 @@ class AppNavigation extends AppRoutes {
     final router = _router(context);
     // A second tap on what opened it.
     if ('${router.state.uri}' == path) return null;
-    if (AppPlace.has(Uri.parse(path).path)) return _openPlace(context, router, path, known);
+    if (_isPlace(router, path)) return _openPlace(context, router, path, known);
     return router.push<Object>(path, extra: known);
+  }
+
+  /// Whether the page at [path] is one of a place, and does not open over it.
+  static bool _isPlace(GoRouter router, String path) {
+    final route = router.configuration.findMatch(Uri.parse(path)).matches.lastOrNull?.route;
+    return !(route is GoRoute && route.parentNavigatorKey == appNavigatorKey);
   }
 
   @override
@@ -59,16 +65,33 @@ class AppNavigation extends AppRoutes {
     router.go(path, extra: known);
   }
 
-  @override
-  void move(BuildContext context, String path, {Object? known}) {
-    final router = _router(context);
-    Router.neglect(appNavigatorKey.currentContext!, () => unawaited(router.replace<void>(path, extra: known)));
+  /// Gives the page that is shown another address by [change]. The browser
+  /// hears of it at once, and not with the next frame as the router tells it:
+  /// a page opened meanwhile would else take the place of this one in the
+  /// history.
+  void _inPlace(GoRouter router, void Function() change) {
+    change();
+    final shown = router.routeInformationParser.restoreRouteInformation(router.routerDelegate.currentConfiguration);
+    if (shown == null) return;
+    Router.of(
+      appNavigatorKey.currentContext!,
+    ).routeInformationProvider?.routerReportsNewRouteInformation(shown, type: RouteInformationReportingType.neglect);
   }
 
   @override
-  void correct(BuildContext context, String path) {
+  void move(BuildContext context, String path, {Object? known}) {
     final router = _router(context);
-    Router.neglect(appNavigatorKey.currentContext!, () => router.go(path));
+    _inPlace(router, () => unawaited(router.replace<void>(path, extra: known)));
+  }
+
+  @override
+  void correct(BuildContext context, String path, {Object? known}) {
+    final router = _router(context);
+    // A page a phone put over the tab the person was on stays over it.
+    if (router.routerDelegate.currentConfiguration.last is ImperativeRouteMatch) {
+      return move(context, path, known: known);
+    }
+    _inPlace(router, () => router.go(path, extra: known));
   }
 
   /// Opens a page of a place. A phone puts it over the tab the person is on,
@@ -98,7 +121,12 @@ class AppNavigation extends AppRoutes {
       unawaited(_openPlace(context, router, path, chat.direct || chat.isBridged ? chat : chat.spaceName));
       return;
     }
-    go(context, '${here.root.replace(path: AppPaths.besideExplore(path))}', known: chat);
+    final (:query, :tab, :only) = here.ask!;
+    go(
+      context,
+      AppPaths.besideExplore(path, query: query, tab: tab, only: only),
+      known: chat,
+    );
   }
 
   @override

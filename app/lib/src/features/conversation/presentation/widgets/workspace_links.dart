@@ -5,7 +5,8 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../data/providers.dart';
 import '../../../../design/widgets/app_form.dart';
-import '../../../computer/presentation/proxy_webview.dart';
+import '../../../../shared/navigation/app_paths.dart';
+import '../../../../shared/navigation/app_routes.dart';
 import '../../../desk/presentation/desk_controller.dart';
 import '../../../desk/presentation/web/web_page_frame.dart';
 import 'attachment_bubble.dart';
@@ -74,11 +75,7 @@ Future<void> openWorkspacePage(BuildContext context, String page, {required Stri
     case WorkspacePageTarget.desk:
       await DeskScope.maybeOf(context)!.openPage(page, title: title);
     case WorkspacePageTarget.screen:
-      await Navigator.of(context, rootNavigator: true).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ProxyWebView(title: title, page: page),
-        ),
-      );
+      await AppRoutes.current.open(context, AppPaths.preview(page), known: title);
     case WorkspacePageTarget.browser:
       if (!await launchUrl(Uri.parse(address), mode: LaunchMode.externalApplication)) {
         throw StateError(appL10n.couldNotOpenPreview);

@@ -28,26 +28,20 @@ class AssistantDraft {
   static String of(Object? known) => known is AssistantDraft ? known.words : '';
 }
 
-/// What Explore is asked for at the address of [place]; null in another part
-/// of the app.
-ExploreAsk? _askAt(AppPlace place) => place.section != AppSection.explore
-    ? null
-    : (query: place.address.queryParameters['q'] ?? '', tab: place.address.queryParameters['tab'] ?? '');
-
-/// Puts what the person searches for in the address, which stays the same
-/// entry of the browser's history.
+/// Puts what the person does with the list of [place] in the address, which
+/// stays the same entry of the browser's history.
 ///
 /// Nothing happens once another page is open: the address is that page's.
-void _address(BuildContext context, AppPlace place, ExploreAsk ask) {
+void _address(BuildContext context, AppPlace place, String to) {
   final router = GoRouter.of(context), at = router.state;
   if (at.uri.path != place.address.path && at.uri.path != AppPaths.home) return;
-  final to = Uri(
-    path: place.address.path,
-    queryParameters: ask.query.isEmpty && ask.tab.isEmpty
-        ? null
-        : {if (ask.query.isNotEmpty) 'q': ask.query, if (ask.tab.isNotEmpty) 'tab': ask.tab},
-  );
-  Router.neglect(context, () => router.go('$to', extra: at.extra));
+  Router.neglect(context, () => router.go(to, extra: at.extra));
+}
+
+/// The tab of the list of chats is the address's where the list is a page of
+/// its own; beside a chat the address is that chat's.
+void _onChatTab(BuildContext context, AppPlace place, String tab) {
+  if (place.isRoot) _address(context, place, AppPaths.chatList(tab));
 }
 
 /// The list of a part of the app: a page of its own, or with what was opened
@@ -61,10 +55,14 @@ class PlaceList extends StatelessWidget {
   Widget build(BuildContext context) => ColoredBox(
     color: context.surfaceColor(SurfaceRole.page),
     child: switch (place.section) {
-      AppSection.chats => const MessengerPanel(bell: NotificationsBell()),
+      AppSection.chats => MessengerPanel(
+        bell: const NotificationsBell(),
+        tab: place.tab,
+        onTab: (tab) => _onChatTab(context, place, tab),
+      ),
       AppSection.explore => ExplorePage(
-        ask: _askAt(place),
-        onAsked: (ask) => _address(context, place, ask),
+        ask: place.ask,
+        onAsked: (ask) => _address(context, place, place.asking(ask)),
         onAskAssistant: (words) => atSide
             ? AppRoutes.current.go(context, '${place.root}', known: AssistantDraft(words))
             : AppRoutes.current.open(context, AppPaths.assistant, known: AssistantDraft(words)),
@@ -110,8 +108,10 @@ class PlaceHome extends StatelessWidget {
       PlaceLayout.phone => HomeTabs(
         slot: place.slot,
         onSelect: (slot) => PlaceTabs.of(context).select(slot),
-        ask: _askAt(place),
-        onAsked: (ask) => _address(context, place, ask),
+        chatTab: place.section == AppSection.chats ? place.tab : null,
+        onChatTab: (tab) => _onChatTab(context, place, tab),
+        ask: place.ask,
+        onAsked: (ask) => _address(context, place, place.asking(ask)),
         onOpenAssistant: (words) => AppRoutes.current.open(context, AppPaths.assistant, known: AssistantDraft(words)),
       ),
       PlaceLayout.single => PlaceList(place: place),

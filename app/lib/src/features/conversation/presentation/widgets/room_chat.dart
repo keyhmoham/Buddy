@@ -54,7 +54,6 @@ import '../../../../shared/widgets/message_ticks.dart';
 import '../../../../shared/widgets/reaction_picker.dart';
 import '../../../assistant/presentation/assistant.dart';
 import '../../../assistant/presentation/attach_project_folder.dart';
-import '../../../routines/presentation/routines_panel.dart';
 import '../../../tools/presentation/connect/mcp_login_card.dart';
 import '../../../voice/voice_model.dart';
 import '../../../voice/voice_recorder.dart';
@@ -420,16 +419,8 @@ class RoomChatState extends _RoomChatBase
     if (chrome != null) {
       chrome.reveal = _reveal;
       final place = _workPlace;
-      chrome.openWork = place == null
-          ? null
-          : () => showRoomWork(
-              context,
-              place,
-              onRunAgain: widget.onSend == null ? null : _runAgain,
-              onHide: chrome.hideWork,
-            );
-      chrome.openRoutines = () =>
-          showRoutinesSheet(context, widget.spaceId, widget.roomId, widget.room, onHide: chrome.hideRoutines);
+      chrome.openWork = place == null ? null : () => _openWork(place, onHide: chrome.hideWork);
+      chrome.openRoutines = () => _openRoutines(onHide: chrome.hideRoutines);
       final hasThreads = widget.threadRoomId.isNotEmpty && widget.onThread != null;
       chrome.threadsLabel = widget.threadTitle.isEmpty
           ? context.l10n.threads

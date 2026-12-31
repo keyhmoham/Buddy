@@ -77,10 +77,17 @@ class FoundPageReader extends Notifier<FoundPageState> {
     return const FoundPageState();
   }
 
+  String _start = '';
+
+  /// Opens on the tab [tab], once the page is read.
+  void start(String tab) => _start = tab;
+
   Future<void> _read() async {
     try {
       final page = await _ask(_hit.id);
-      if (ref.mounted) state = FoundPageState.of(page);
+      if (!ref.mounted) return;
+      state = FoundPageState.of(page);
+      if (page.tabs.contains(_start)) show(_start);
     } on GatewayException catch (e) {
       if (ref.mounted) state = FoundPageState(page: state.page, tab: state.tab, tabs: state.tabs, error: e.message);
     }
@@ -117,6 +124,7 @@ class FoundPageReader extends Notifier<FoundPageState> {
   }
 
   void show(String tab) {
+    _start = tab;
     if (tab == state.tab) return;
     state = FoundPageState(page: state.page, tab: tab, error: state.error, tabs: state.tabs);
     if (!state.list.asked) unawaited(more());

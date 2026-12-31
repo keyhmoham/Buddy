@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tooti/src/core/live/live_event.dart';
 import 'package:tooti/src/core/network/session_store.dart';
 import 'package:tooti/src/data/repositories/chats.dart';
@@ -103,6 +104,7 @@ void main() {
 
     setUp(() {
       TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
       app = TestApp(_Node())..signIn();
       marks();
     });

@@ -56,7 +56,7 @@ class YouPage extends StatelessWidget {
         top: top,
         topInset: topInset,
         bottomInset: bottomInset,
-        onOpenAgents: () => unawaited(AppRoutes.current.open(context, AppPaths.myAgents)),
+        onOpenAgents: () => unawaited(AppRoutes.current.open(context, AppPaths.myAgents())),
         onOpenDeveloper: () => unawaited(AppRoutes.current.open(context, AppPaths.developer())),
         onLogOut: () => unawaited(dispatchProfileAction(context, AccountAction.logout)),
         profileItems: [
@@ -68,7 +68,7 @@ class YouPage extends StatelessWidget {
           QuietTile(
             icon: AppIcons.miniApps,
             label: context.l10n.widgetsWindows,
-            onTap: () => unawaited(AppRoutes.current.open(context, AppPaths.widgets)),
+            onTap: () => unawaited(AppRoutes.current.open(context, AppPaths.widgets())),
           ),
           for (final island in themeUiOf(context).islandsFor(ThemeIslandPlacement.profile))
             ThemeSlotHost(

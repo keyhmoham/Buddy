@@ -20,7 +20,7 @@ import '../../../domain/models/messenger_find.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/widgets/chat_avatar.dart';
 import '../../messengers/presentation/bridged_summary.dart';
-import '../../messengers/presentation/found/found_page.dart';
+import '../../messengers/presentation/found/found_actions.dart';
 import '../../messengers/presentation/found/found_sheets.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/network_search.dart';
@@ -66,7 +66,7 @@ class _ChannelsState extends State<_Channels> {
 
   final _query = TextEditingController();
   late final _search = NetworkSearch(widget.choices.repo, widget.choices.finder, choices: widget.choices);
-  late final _actions = foundActions(_search);
+  late final _actions = FoundActions(_search);
   final _open = <String>{};
   String? _opening;
 

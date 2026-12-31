@@ -77,7 +77,11 @@ void main() {
       (t) => t.tap(find.text('open')),
     ),
     'routine_new': (
-      () => const RoutinesPanel(spaceId: FakeTootiService.atlasId, roomId: 'room-1', roomName: 'General'),
+      () => const RoutinesPanel(
+        spaceId: FakeTootiService.atlasId,
+        roomId: 'room-1',
+        host: (room: 'General', onHide: null),
+      ),
       (t) => t.tap(find.text('Create first routine')),
     ),
     'market_publish': (
