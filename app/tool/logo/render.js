@@ -11,25 +11,21 @@ const BODY = '#1976d2';
 const WING_PATH = 'M150 318C214 296 304 336 296 408C238 444 162 408 140 350Z';
 const bird = () => `
 <defs>
-<linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b9bf2"/><stop offset="1" stop-color="#1558c0"/></linearGradient>
-<linearGradient id="head" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4aa8f7"/><stop offset="1" stop-color="#1a68d0"/></linearGradient>
-<linearGradient id="crest" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2f86e6"/><stop offset=".6" stop-color="#14c1d0"/><stop offset="1" stop-color="#5eead4"/></linearGradient>
-<linearGradient id="tail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14b8c8"/><stop offset="1" stop-color="#1558c0"/></linearGradient>
-<clipPath id="wing"><path d="${WING_PATH}"/></clipPath>
+<linearGradient id="all" gradientUnits="userSpaceOnUse" x1="0" y1="94" x2="0" y2="482"><stop offset="0" stop-color="#2f6df0"/><stop offset=".3" stop-color="#1fa8ee"/><stop offset=".52" stop-color="#22c9a8"/><stop offset=".74" stop-color="#ffd23d"/><stop offset="1" stop-color="#ff8f3a"/></linearGradient>
+<linearGradient id="crest" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7a4df0"/><stop offset=".5" stop-color="#e545a8"/><stop offset="1" stop-color="#ff8f3a"/></linearGradient>
+<linearGradient id="wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5cf6"/><stop offset="1" stop-color="#3a3fd0"/></linearGradient>
+<clipPath id="tailc"><path d="M130 400C104 450 92 510 80 580L196 540C214 490 212 440 196 396Z"/></clipPath>
 </defs>
-<path d="M130 400C104 450 92 510 80 580L196 540C214 490 212 440 196 396Z" fill="url(#tail)"/>
+<g clip-path="url(#tailc)"><rect x="60" y="380" width="170" height="60" fill="#e545a8"/><rect x="60" y="440" width="170" height="50" fill="#7a4df0"/><rect x="60" y="490" width="170" height="100" fill="#2f6df0"/></g>
 <path d="M214 124C176 96 126 84 74 100C112 108 140 126 154 150Z" fill="url(#crest)"/>
-<ellipse cx="226" cy="360" rx="140" ry="122" fill="url(#body)"/>
-<circle cx="250" cy="228" r="134" fill="url(#head)"/>
-<g clip-path="url(#wing)" transform="rotate(14 220 370)">
-<rect x="100" y="280" width="260" height="50" fill="#ffc83d"/>
-<rect x="100" y="330" width="260" height="42" fill="#14b8c8"/>
-<rect x="100" y="372" width="260" height="90" fill="#0f4fae"/>
-</g>
-<path d="M330 156C410 142 468 196 454 266C448 296 424 314 396 306C402 286 392 268 368 262C346 256 332 248 326 238Z" fill="#ffb21f"/>
-<path d="M330 156C380 150 424 170 440 204C410 186 366 184 330 196Z" fill="#ffd266" opacity=".9"/>
-<path d="M330 262C362 262 392 272 396 298C370 304 344 292 332 274Z" fill="#e8920f"/>
-<ellipse cx="262" cy="262" rx="26" ry="16" fill="#ff9a92" opacity=".85"/>
+<ellipse cx="226" cy="360" rx="140" ry="122" fill="url(#all)"/>
+<circle cx="250" cy="228" r="134" fill="url(#all)"/>
+<path d="M150 318C214 296 304 336 296 408C238 444 162 408 140 350Z" fill="url(#wing)"/>
+<path d="M170 352C214 340 262 362 270 398" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="7" stroke-linecap="round"/>
+<path d="M330 156C410 142 468 196 454 266C448 296 424 314 396 306C402 286 392 268 368 262C346 256 332 248 326 238Z" fill="#ff6b4a"/>
+<path d="M330 156C380 150 424 170 440 204C410 186 366 184 330 196Z" fill="#ff9a7a" opacity=".9"/>
+<path d="M330 262C362 262 392 272 396 298C370 304 344 292 332 274Z" fill="#d94a2c"/>
+<ellipse cx="262" cy="262" rx="26" ry="16" fill="#ff7aa8" opacity=".85"/>
 <circle cx="296" cy="204" r="26" fill="#fff"/><circle cx="296" cy="204" r="17" fill="#0e2a47"/><circle cx="302" cy="198" r="6" fill="#fff"/>`;
 const grad = `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${BLUE[0]}"/><stop offset="1" stop-color="${BLUE[1]}"/></linearGradient>`;
 // scale/shift place the bird; 'round' clips the tile, 'bg'/'fg' draw one layer.
