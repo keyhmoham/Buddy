@@ -61,7 +61,8 @@ button.lang:hover{background:#fff;color:#1f4fc9}
 .stage{position:relative;align-self:end;justify-self:center;width:min(470px,100%)}
 .stage:before{content:"";position:absolute;inset-inline:3% 3%;top:8%;aspect-ratio:1;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 16px rgba(255,200,31,.28)}
 .bird{display:block;width:100%;height:auto;overflow:visible;position:relative;z-index:2}
-html[dir=rtl] .bird{transform:scaleX(-1)}
+.flip{transform-box:fill-box;transform-origin:center;transform:scaleX(-1)}
+html[dir=rtl] .flip{transform:none}
 .bub{position:absolute;z-index:2;display:flex;flex-direction:column;gap:5px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:20px 20px 20px 4px;padding:8px 14px 10px;min-width:130px;opacity:0;transform:translateY(14px) scale(.9);box-shadow:4px 4px 0 var(--ink);font-weight:700;font-size:14px;line-height:1.5}
 .bub i{display:block;height:6px;border-radius:3px;background:rgba(20,35,31,.18)}
 .bub i+i{width:60%}
@@ -163,7 +164,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .btn:hover{transform:translateY(-2px);box-shadow:0 8px 0 rgba(20,35,31,.9),0 18px 28px -6px rgba(20,35,31,.5)}
 .btn.o{border:2.5px solid rgba(255,255,255,.9);box-shadow:none;background:rgba(255,255,255,.08)}
 .final .btn{box-shadow:0 6px 0 rgba(20,35,31,.9)}
-.stage:before{background:radial-gradient(circle at 38% 30%,#fff3a8 0%,#ffd43a 38%,#ffb800 100%);box-shadow:0 0 0 14px rgba(255,255,255,.22),0 0 0 34px rgba(255,255,255,.10),0 40px 80px -10px rgba(4,16,70,.55)}
+.stage:before{background:radial-gradient(circle at 38% 30%,#ffffff 0%,#d6eaff 45%,#8fc6ff 100%);box-shadow:0 0 0 14px rgba(255,255,255,.22),0 0 0 34px rgba(255,255,255,.10),0 40px 80px -10px rgba(4,16,70,.55)}
 .bird{filter:drop-shadow(0 14px 14px rgba(4,16,70,.4))}
 .branch{background:linear-gradient(#7a5233,#5b3a22 45%,#47291a);border-color:#3b0a13;box-shadow:0 10px 18px rgba(0,0,0,.25)}
 .branch:before,.branch:after{background:linear-gradient(135deg,#27b36a,#0a7d46);border-color:#3b0a13}
@@ -215,71 +216,29 @@ footer{background:#0d1815}
       <div class="bub b1" style="--c:var(--cyan)"><b>Telegram</b><i></i><i></i></div>
       <div class="bub b2" style="--c:var(--green)"><b>WhatsApp</b><i></i><i></i></div>
       <div class="bub b3" style="--c:var(--orange)"><b>Slack</b><i></i><i></i></div>
-      <svg class="bird" viewBox="40 80 520 590" role="img" aria-label="A scarlet macaw perched on a branch">
-        <defs>
-          <linearGradient id="gBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f04458"/><stop offset=".55" stop-color="#d4182f"/><stop offset="1" stop-color="#a50f26"/></linearGradient>
-          <radialGradient id="gHead" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ff6577"/><stop offset=".5" stop-color="#e02137"/><stop offset="1" stop-color="#b8112a"/></radialGradient>
-          <linearGradient id="gYel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe35c"/><stop offset="1" stop-color="#ffb800"/></linearGradient>
-          <linearGradient id="gCy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fdbe6"/><stop offset="1" stop-color="#0c98ad"/></linearGradient>
-          <linearGradient id="gBl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f7bff"/><stop offset="1" stop-color="#1b37a8"/></linearGradient>
-          <linearGradient id="gBeak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6e2"/><stop offset="1" stop-color="#d9c9a4"/></linearGradient>
-          <linearGradient id="gLeg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa29e"/><stop offset="1" stop-color="#5f6762"/></linearGradient>
-        </defs>
-        <!-- tail: two long feathers with shafts, hanging behind the branch -->
-        <g stroke="#3b0a13" stroke-width="4" stroke-linejoin="round">
-          <path d="M392 548 C446 578 486 632 496 696 C440 684 398 632 366 574Z" fill="url(#gBody)"/>
-          <path d="M352 556 C380 600 384 650 366 706 C330 672 314 612 322 564Z" fill="url(#gBl)"/>
-          <path d="M318 562 C326 610 312 664 282 704 C254 660 258 604 282 564Z" fill="url(#gCy)"/>
-        </g>
-        <g stroke="#3b0a13" stroke-width="2.5" stroke-linecap="round" opacity=".5" fill="none"><path d="M400 560 C440 600 470 640 486 686"/><path d="M342 566 C364 620 366 664 360 696"/><path d="M300 572 C304 620 296 662 282 694"/></g>
-        <!-- one silhouette: outline underlay, then fills -->
-        <g fill="#3b0a13" stroke="#3b0a13" stroke-width="13" stroke-linejoin="round">
-          <path d="M250 250 C400 240 470 380 430 500 C410 570 330 596 290 556 C230 490 190 330 250 250Z"/>
-          <ellipse cx="268" cy="290" rx="74" ry="86"/><circle cx="245" cy="215" r="98"/>
-          <path d="M214 130 q-6 -34 16 -44 q4 22 -4 46Z M244 122 q4 -36 30 -40 q-2 24 -14 44Z M272 130 q18 -28 42 -22 q-10 22 -30 36Z"/>
-        </g>
-        <g>
-          <path d="M250 250 C400 240 470 380 430 500 C410 570 330 596 290 556 C230 490 190 330 250 250Z" fill="url(#gBody)"/>
-          <ellipse cx="268" cy="290" rx="74" ry="86" fill="url(#gHead)"/>
-          <circle cx="245" cy="215" r="98" fill="url(#gHead)"/>
-          <path d="M214 130 q-6 -34 16 -44 q4 22 -4 46Z M244 122 q4 -36 30 -40 q-2 24 -14 44Z M272 130 q18 -28 42 -22 q-10 22 -30 36Z" fill="#e02137"/>
-        </g>
-        <!-- chest highlight and feather scallops -->
-                <g fill="none" stroke="#8a0c20" stroke-width="3.5" stroke-linecap="round" opacity=".6">
-          <path d="M252 336 q14 10 28 0"/><path d="M284 346 q14 10 28 0"/><path d="M246 366 q14 10 28 0"/><path d="M278 378 q14 10 28 0"/><path d="M252 400 q14 10 28 0"/><path d="M286 412 q14 10 28 0"/>
-        </g>
-        <!-- wing: shoulder, yellow rows, blue flight feathers -->
-        <g stroke="#3b0a13" stroke-width="4" stroke-linejoin="round">
-          <path d="M326 338 C410 336 456 414 430 508 C400 548 336 532 314 466 C302 410 306 366 326 338Z" fill="url(#gBody)"/>
-          <path d="M334 372 C404 372 442 438 424 508 C398 536 346 522 328 470 C318 430 320 394 334 372Z" fill="url(#gYel)"/>
-          <path d="M344 428 C398 430 428 486 414 552 C388 574 346 560 332 510 C326 476 332 442 344 428Z" fill="url(#gCy)"/>
-          <path d="M352 488 C396 492 420 540 410 604 C386 626 350 612 342 566 C338 532 342 498 352 488Z" fill="url(#gBl)"/>
-        </g>
-        <g fill="none" stroke="#3b0a13" stroke-width="2.5" stroke-linecap="round" opacity=".45">
-          <path d="M350 392 q30 6 54 40"/><path d="M342 430 q36 10 58 52"/><path d="M370 520 q16 30 14 76"/><path d="M356 380 q-8 40 4 84"/>
-        </g>
-        <!-- face -->
-        <ellipse cx="206" cy="222" rx="58" ry="48" fill="#fffdf6" stroke="#3b0a13" stroke-width="4"/>
-        <g stroke="#c9526a" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".75">
-          <path d="M164 246 q10 6 20 0 m14 4 q10 6 20 0 m14 -2 q10 6 20 0"/><path d="M172 232 q8 5 16 0 m16 4 q8 5 16 0 m16 -2 q8 5 16 0"/>
-        </g>
-        <circle cx="196" cy="205" r="18" fill="#ffe35c" stroke="#3b0a13" stroke-width="4"/>
-        <circle cx="193" cy="205" r="9" fill="#14231f"/><circle cx="189" cy="200" r="3.2" fill="#fff"/>
-        <ellipse class="lid" cx="196" cy="205" rx="19" ry="19" fill="#fffdf6" stroke="#3b0a13" stroke-width="3" style="transform:scaleY(0)"/>
-        <!-- beak -->
-        <path d="M160 160 C102 148 60 200 84 264 C96 292 124 284 128 258 C130 232 146 222 172 222Z" fill="url(#gBeak)" stroke="#3b0a13" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M118 176 C100 184 90 206 92 226" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/>
-        <path d="M128 258 C138 286 168 292 184 268 L172 222 C148 222 130 232 128 258Z" fill="#2b2f2d" stroke="#3b0a13" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M84 264 C92 276 106 278 116 270" fill="none" stroke="#3b0a13" stroke-width="4" stroke-linecap="round"/>
-        <ellipse cx="124" cy="194" rx="5" ry="7" fill="#3b0a13"/>
-        <!-- legs and toes gripping the branch -->
-        <g stroke="#3b0a13" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-          <rect x="278" y="566" width="18" height="62" rx="8" fill="url(#gLeg)"/><rect x="330" y="574" width="18" height="54" rx="8" fill="url(#gLeg)"/>
-          <path d="M258 632 q0 -12 12 -12 h40 q12 0 12 12 q0 10 -12 10 h-40 q-12 0 -12 -10Z" fill="url(#gLeg)"/>
-          <path d="M312 634 q0 -12 12 -12 h40 q12 0 12 12 q0 10 -12 10 h-40 q-12 0 -12 -10Z" fill="url(#gLeg)"/>
-          <path d="M280 626 v14 M292 624 v16 M334 628 v14 M346 626 v16 M283 580 h10 M283 594 h10 M335 586 h10 M335 600 h10" fill="none" stroke-width="3" opacity=".6"/>
-        </g>
-      </svg>
+      <svg class="bird" viewBox="40 70 470 520" role="img" aria-label="A blue and gold parrot"><g class="flip">
+<defs>
+<linearGradient id="pblue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f93f5"/><stop offset="1" stop-color="#1857c8"/></linearGradient>
+<linearGradient id="pgold" gradientUnits="userSpaceOnUse" x1="0" y1="250" x2="0" y2="480"><stop offset="0" stop-color="#ffd84a"/><stop offset="1" stop-color="#f6ad1b"/></linearGradient>
+<linearGradient id="pwing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f7de8"/><stop offset=".6" stop-color="#1498d6"/><stop offset="1" stop-color="#16b9c4"/></linearGradient>
+<linearGradient id="ptail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6fe0"/><stop offset="1" stop-color="#16b9c4"/></linearGradient>
+<linearGradient id="pbeak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a5568"/><stop offset="1" stop-color="#262d3a"/></linearGradient>
+</defs>
+<path d="M130 400C104 450 92 510 80 580L196 540C214 490 212 440 196 396Z" fill="url(#ptail)"/>
+<path d="M214 124C176 96 126 84 74 100C112 108 140 126 154 150Z" fill="url(#pblue)"/>
+<clipPath id="pshape"><ellipse cx="226" cy="360" rx="140" ry="122"/><circle cx="250" cy="228" r="134"/></clipPath>
+<ellipse cx="226" cy="360" rx="140" ry="122" fill="url(#pblue)"/>
+<circle cx="250" cy="228" r="134" fill="url(#pblue)"/>
+<g clip-path="url(#pshape)"><ellipse cx="318" cy="372" rx="96" ry="140" fill="url(#pgold)"/><ellipse cx="318" cy="300" rx="60" ry="46" fill="url(#pgold)"/><ellipse cx="322" cy="96" rx="70" ry="38" fill="#3fbf6a"/></g>
+<path d="M150 318C214 296 304 336 296 408C238 444 162 408 140 350Z" fill="url(#pwing)"/>
+<path d="M172 356C214 344 258 364 268 396M178 380C212 372 244 384 256 406" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>
+<ellipse cx="294" cy="212" rx="50" ry="45" fill="#fff"/>
+<path d="M262 226c14 8 30 10 46 6M266 240c14 8 28 8 42 2" fill="none" stroke="#1857c8" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>
+<path d="M330 156C410 142 468 196 454 266C448 296 424 314 396 306C402 286 392 268 368 262C346 256 332 248 326 238Z" fill="url(#pbeak)"/>
+<path d="M330 156C380 150 424 170 440 204C410 186 366 184 330 196Z" fill="#fff" opacity=".22"/>
+<path d="M330 262C362 262 392 272 396 298C370 304 344 292 332 274Z" fill="#1c222d"/>
+<ellipse cx="268" cy="248" rx="20" ry="11" fill="#ff9a92" opacity=".75"/>
+<circle cx="296" cy="204" r="17" fill="#0e2a47"/><circle cx="302" cy="198" r="6" fill="#fff"/></g></svg>
       <div class="branch near" aria-hidden="true"></div>
     </div>
   </div>
