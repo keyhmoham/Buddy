@@ -9,7 +9,6 @@ import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../data/services/messenger_api.dart';
 import '../../../../design/widgets/app_form.dart' show askFirst;
 import '../../../../design/widgets/app_sheet.dart';
-import '../../../../design/widgets/docked_panel.dart';
 import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_find.dart';
@@ -24,15 +23,18 @@ import 'found_sheets.dart';
 import 'messenger_links.dart';
 import 'network_search.dart';
 
+/// Something found, with what can be done to it.
+typedef FoundHere = ({FoundAt found, FoundActions actions});
+
+/// The reels, on [start]; and the stories of [rings], on the one at [first].
+typedef ReelsHere = ({FoundAt? start, FoundActions actions});
+typedef StoriesHere = ({List<FoundAt> rings, int first, FoundActions actions, bool atHome});
+
 /// What a tap on something found does: a post opens on its own, a chat of the person opens, a public chat is looked at
 /// first, a mini app starts, and everything else a network shows is drawn on a page of Tooti's own.
 class FoundActions {
-  const FoundActions(this.search, {required this.page});
+  const FoundActions(this.search);
   final NetworkSearch search;
-
-  /// Draws the page of something found. Pages use these actions themselves,
-  /// so the page is handed in; see `found_page.dart`.
-  final Widget Function(FoundAt f, FoundActions actions) page;
 
   MessengerRepository get _repo => search.repo;
   MessengerFinder get _finder => search.finder;
@@ -147,7 +149,46 @@ class FoundActions {
     );
   }
 
-  Future<void> _openPage(BuildContext context, FoundAt f) => showPageOrDock<void>(context, (_) => page(f, this));
+  Future<void> _openPage(BuildContext context, FoundAt f) =>
+      AppRoutes.current.open(context, address(f), known: here(f));
+
+  /// What a page of [f] opened from here starts with.
+  FoundHere here(FoundAt f) => (found: f, actions: this);
+
+  /// The address of the page of [f], on its tab [tab].
+  String address(FoundAt f, {String tab = ''}) =>
+      AppPaths.found(f.source.platform, f.hit.kind, f.hit.id, tab: tab, login: loginOf(f.source));
+
+  /// The account that an address has to name: none where the person has only
+  /// one on the network.
+  String loginOf(FindSource source) =>
+      search.sources.where((s) => s.platform == source.platform).length > 1 ? source.login : '';
+
+  /// The comments of a post: over it on a phone, beside it on a wide window,
+  /// where the video goes on in sight.
+  Future<void> openTalk(BuildContext context, FoundAt post) => AppRoutes.current.open(
+    context,
+    AppPaths.postTalk(post.source.platform, post.hit.id, login: loginOf(post.source)),
+    known: here(post),
+  );
+
+  /// The short videos of the person's networks, on [start] when a tap on that
+  /// one led here.
+  Future<void> openReels(BuildContext context, {FoundAt? start}) =>
+      AppRoutes.current.open(context, reelAddress(start), known: (start: start, actions: this));
+
+  String reelAddress(FoundAt? reel) => reel == null
+      ? AppPaths.reels()
+      : AppPaths.reels(network: reel.source.platform, id: reel.hit.id, login: loginOf(reel.source));
+
+  /// The stories of [rings], on the one at [at]; the others follow it.
+  /// [atHome]: they are opened from the page of who told them, so that is
+  /// where their name leads back to.
+  Future<void> openStories(BuildContext context, List<FoundAt> rings, int at, {bool atHome = false}) => AppRoutes
+      .current
+      .open(context, storyAddress(rings[at]), known: (rings: rings, first: at, actions: this, atHome: atHome));
+
+  String storyAddress(FoundAt ring) => AppPaths.stories(ring.source.platform, ring.hit.id, login: loginOf(ring.source));
 
   /// A link in something found. One to a page Tooti can draw opens here.
   Future<void> link(BuildContext context, String url) async {

@@ -30,9 +30,15 @@ import 'profile_words.dart';
 /// Someone found on a network, in the profile everyone in Tooti has: their numbers, what they tell for a day, what they say
 /// of themselves, and what they posted. A network fills what it knows.
 class FoundProfilePage extends StatelessWidget {
-  const FoundProfilePage({super.key, required this.found, required this.actions});
+  const FoundProfilePage({super.key, required this.found, required this.actions, this.tab = '', this.onTab});
   final FoundAt found;
   final FoundActions actions;
+
+  /// The tab of what they posted that it opens on; the first for ''.
+  final String tab;
+
+  /// The person went to another tab; '' for the first.
+  final ValueChanged<String>? onTab;
 
   MessengerApi get _api => actions.search.repo.api;
   String get _net => networkName(found.source.platform);
@@ -40,7 +46,10 @@ class FoundProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reads = ProviderScope.containerOf(context, listen: false);
-    return ProfilePage<FoundProfileModel>(create: () => FoundProfileModel(reads, actions, found), view: _view);
+    return ProfilePage<FoundProfileModel>(
+      create: () => FoundProfileModel(reads, actions, found, tab: tab),
+      view: _view,
+    );
   }
 
   ProfileView _view(BuildContext context, FoundProfileModel model) {
@@ -94,7 +103,10 @@ class FoundProfilePage extends StatelessWidget {
                   key: const ValueKey('found-page-tabs'),
                   labels: [for (final t in p.tabs) foundTabLabel(context, t)],
                   selectedIndex: p.tabs.indexOf(state.tab).clamp(0, p.tabs.length - 1),
-                  onTap: (i) => model.show(p.tabs[i]),
+                  onTap: (i) {
+                    model.show(p.tabs[i]);
+                    onTab?.call(p.tabs[i] == p.tab ? '' : p.tabs[i]);
+                  },
                 ),
         ),
         sliver: FoundItems(

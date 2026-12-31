@@ -58,7 +58,7 @@ import 'chat/people_names.dart';
 import 'chat/room_adapter.dart';
 import 'chat_clear.dart';
 import 'chat_media_list.dart';
-import 'found/found_page.dart';
+import 'found/found_actions.dart';
 import 'found/found_sheets.dart';
 import 'found/messenger_links.dart';
 import 'found/network_search.dart';
@@ -202,7 +202,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
     final api = widget.api;
     if (api is! MessengerFinder || messengerLinkOf(u) == null) return false;
     final links = _links ??= NetworkSearch(widget.repo, api as MessengerFinder);
-    return foundActions(links).openLink(context, u, login: _chat?.loginId ?? '');
+    return FoundActions(links).openLink(context, u, login: _chat?.loginId ?? '');
   }
 
   @override

@@ -159,6 +159,35 @@ abstract final class AppPaths {
   /// What is pinned: in the person's first space, or in the one with this id.
   static String widgets([String space = '']) => _part('/widgets', space);
   static const messengers = '/messengers';
+
+  /// Connects an account of [network]; [onDevice]: its client runs on this
+  /// device and not on the node.
+  static String connect(String network, {bool onDevice = false}) =>
+      _join(['messengers', 'connect', network], {'on': onDevice ? 'device' : ''});
+
+  // ---- what the networks show ----
+
+  // [login] names the account that is asked, where the person has several on
+  // the network: a link to someone else goes without it.
+
+  /// The page of something found on [network]: a person, a post, a server.
+  static String found(String network, String kind, String id, {String tab = '', String login = ''}) =>
+      _join(['found', network, kind, id, if (tab.isNotEmpty) tab], {'as': login});
+
+  /// What is said under a post.
+  static String postTalk(String network, String id, {String login = ''}) =>
+      found(network, 'posts', id, tab: 'comments', login: login);
+
+  /// The short videos, on the one with [id].
+  static String reels({String network = '', String id = '', String login = ''}) => _join(
+    [
+      'reels',
+      if (id.isNotEmpty) ...[network, id],
+    ],
+    {'as': login},
+  );
+  static String stories(String network, String id, {String login = ''}) =>
+      _join(['stories', network, id], {'as': login});
   static String notifications([String tab = '']) => _part('/notifications', tab);
   static const devices = '/devices';
   static const setup = '/setup';

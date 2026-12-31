@@ -44,7 +44,7 @@ List<OverPage> spacePages() => [
   OverPage(
     'spaces/:id/computer/full',
     (at) => ComputerPanel(spaceId: at['id'], onClose: at.close, fullScreen: true),
-    fills: true,
+    shape: OverShape.window,
   ),
   OverPage(
     'spaces/:id/files/:path(.+)',
@@ -68,7 +68,7 @@ List<OverPage> spacePages() => [
     OverPage(
       path,
       (at) => workspace.appPage(at['bot'], spaceId: at['id'], known: at.known is Bot ? at.known! as Bot : null),
-      fills: true,
+      shape: OverShape.window,
     ),
   OverPage(
     'spaces/:id/feed',

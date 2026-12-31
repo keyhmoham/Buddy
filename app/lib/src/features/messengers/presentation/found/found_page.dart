@@ -21,7 +21,6 @@ import '../../data/found_reads.dart';
 import '../network_mark.dart';
 import '../platform_traits.dart';
 import '../profile/found_profile.dart';
-import '../reels/reels_page.dart';
 import 'found_actions.dart';
 import 'found_bar.dart';
 import 'found_comments.dart';
@@ -29,31 +28,35 @@ import 'found_deeds.dart';
 import 'found_list.dart';
 import 'found_post.dart';
 import 'found_sheets.dart';
-import 'network_search.dart';
 
-/// What a tap on something found does, with the page this file draws.
-FoundActions foundActions(NetworkSearch search) => FoundActions(
-  search,
-  page: (f, actions) => switch (f.hit) {
-    Found(kind: FindKinds.people) => FoundProfilePage(found: f, actions: actions),
-    // A link to a post does not say what is in it: the network does.
-    Found(kind: FindKinds.posts) when PlatformTraits.of(f.source.platform).picturesFirst => PicturePostPage(
-      found: f,
-      actions: actions,
-      onVideo: (context, post) => unawaited(openReels(context, actions, start: post)),
-    ),
-    _ => FoundPageScreen(found: f, actions: actions),
-  },
-);
+/// The page of [found], whatever it is: of a person, of a post, or of
+/// something with a list of its own. [tab] is the one of its list.
+Widget foundPage(FoundAt found, FoundActions actions, {String tab = '', ValueChanged<String>? onTab}) =>
+    switch (found.hit) {
+      Found(kind: FindKinds.people) => FoundProfilePage(found: found, actions: actions, tab: tab, onTab: onTab),
+      // A link to a post does not say what is in it: the network does.
+      Found(kind: FindKinds.posts) when PlatformTraits.of(found.source.platform).picturesFirst => PicturePostPage(
+        found: found,
+        actions: actions,
+        onVideo: (context, post) => unawaited(actions.openReels(context, start: post)),
+      ),
+      _ => FoundPageScreen(found: found, actions: actions, tab: tab, onTab: onTab),
+    };
 
 /// What a network shows of a post with its answers, a feed, a list, a server or an app, drawn by Tooti. Everything
 /// tapped on it opens another such page; the network itself is only a button in the bar.
 class FoundPageScreen extends ConsumerStatefulWidget {
-  const FoundPageScreen({super.key, required this.found, required this.actions});
+  const FoundPageScreen({super.key, required this.found, required this.actions, this.tab = '', this.onTab});
 
   /// What was tapped: shown at once, while the rest is asked for.
   final FoundAt found;
   final FoundActions actions;
+
+  /// The tab it opens on; its first for ''.
+  final String tab;
+
+  /// The person went to another tab; '' for the first.
+  final ValueChanged<String>? onTab;
 
   @override
   ConsumerState<FoundPageScreen> createState() => _FoundPageScreenState();
@@ -101,6 +104,7 @@ class _FoundPageScreenState extends ConsumerState<FoundPageScreen> {
     super.initState();
     _deeds.addListener(_done);
     _scroll.addListener(_near);
+    ref.read(_reads.notifier).start(widget.tab);
     ref.listenManual(_reads, (before, now) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -169,7 +173,10 @@ class _FoundPageScreenState extends ConsumerState<FoundPageScreen> {
                     key: const ValueKey('found-page-tabs'),
                     labels: [for (final t in p.tabs) foundTabLabel(context, t)],
                     selectedIndex: p.tabs.indexOf(tab).clamp(0, p.tabs.length - 1),
-                    onTap: (i) => ref.read(_reads.notifier).show(p.tabs[i]),
+                    onTap: (i) {
+                      ref.read(_reads.notifier).show(p.tabs[i]);
+                      widget.onTab?.call(p.tabs[i] == p.tab ? '' : p.tabs[i]);
+                    },
                   ),
                 ),
               ),

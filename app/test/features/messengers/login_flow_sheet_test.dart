@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tooti/src/domain/models/gateway_exception.dart';
 import 'package:tooti/src/domain/models/messenger_login.dart';
+import 'package:tooti/src/design/widgets/app_form.dart';
 import 'package:tooti/src/features/messengers/presentation/login_flow_sheet.dart';
 import 'package:tooti/src/features/messengers/presentation/platform_traits.dart';
 
@@ -76,7 +77,8 @@ void main() {
           builder: (context) => Scaffold(
             body: Center(
               child: TextButton(
-                onPressed: () async => result = await showLoginFlow(context, api, p, signIn: signIn),
+                onPressed: () async =>
+                    result = await showAppForm<bool>(context, LoginFlowSheet(api: api, platform: p, signIn: signIn)),
                 child: const Text('open'),
               ),
             ),
@@ -202,7 +204,8 @@ void main() {
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              onPressed: () async => result = await showLoginFlow(context, api, platform('whatsapp')),
+              onPressed: () async =>
+                  result = await showAppForm<bool>(context, LoginFlowSheet(api: api, platform: platform('whatsapp'))),
               child: const Text('open'),
             ),
           ),

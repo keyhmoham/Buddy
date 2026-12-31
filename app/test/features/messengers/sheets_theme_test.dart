@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tooti/src/data/repositories/agent_overlay_repository.dart';
 import 'package:tooti/src/design/widgets/glass_surface.dart';
 import 'package:tooti/src/domain/models/messenger_login.dart';
+import 'package:tooti/src/design/widgets/app_form.dart';
 import 'package:tooti/src/features/messengers/presentation/agent_widgets.dart';
 import 'package:tooti/src/features/messengers/presentation/login_flow_sheet.dart';
 
@@ -31,7 +32,10 @@ void main() {
   );
 
   final prompts = <String, (String anchor, Future<void> Function(BuildContext, FakeMessengerApi) open)>{
-    'login': ('How do you want to connect?', (c, api) => showLoginFlow(c, api, platform)),
+    'login': (
+      'How do you want to connect?',
+      (c, api) => showAppForm<bool>(c, LoginFlowSheet(api: api, platform: platform)),
+    ),
     'ask an agent': (
       'Ask an agent',
       (c, api) => showAskAgentSheet(

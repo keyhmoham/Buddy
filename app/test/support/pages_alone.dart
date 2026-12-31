@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:tooti/src/app/router/app_navigation.dart';
+import 'package:tooti/src/app/router/over_page.dart';
 import 'package:tooti/src/app/router/over_pages.dart';
 import 'package:tooti/src/core/l10n/l10n.dart';
 import 'package:tooti/src/design/layout/breakpoints.dart';
+import 'package:tooti/src/design/widgets/app_form.dart';
 import 'package:tooti/src/design/widgets/app_sheet.dart';
 import 'package:tooti/src/design/widgets/docked_panel.dart';
 import 'package:tooti/src/design/widgets/panel_page.dart';
@@ -32,7 +34,8 @@ class PagesAlone extends AppNavigation {
       final names = matchAddress(path, uri.pathSegments);
       if (names == null) continue;
       final page = over.child(path: names, query: uri.queryParameters, known: known);
-      if (over.fills) return _push(context, page);
+      if (over.shape == OverShape.form) return showAppForm<Object>(context, page);
+      if (over.shape != OverShape.panel) return _push(context, page);
       if (MediaQuery.sizeOf(context).width >= Breakpoints.expanded) {
         return showDockedPanel<Object>(context: context, builder: (_) => page, width: over.width, edge: over.edge);
       }

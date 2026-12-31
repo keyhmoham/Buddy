@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../layout/breakpoints.dart';
+import '../theme/style_context.dart';
 import 'adaptive_sheet.dart';
+import 'app_dialog.dart';
 import 'app_sheet.dart';
 import 'docked_panel.dart';
 
@@ -73,12 +75,49 @@ class PanelPage<T> extends Page<T> {
   }
 }
 
+/// A form with an address: what `showAppForm` shows, for a page the router
+/// keeps.
+class FormPage<T> extends Page<T> {
+  const FormPage({required this.child, super.key, super.name, super.arguments});
+  final Widget child;
+
+  @override
+  Route<T> createRoute(BuildContext context) => MediaQuery.sizeOf(context).width < Breakpoints.compact
+      ? appSheetRoute<T>(context, const _PageChild(), settings: this)
+      : appDialogRoute<T>(context, const _PageChild(), settings: this, maxWidth: 580, maxHeight: 780);
+}
+
+/// Pictures or videos over the whole window, which come forward from the page
+/// they were opened from. That page stays in sight behind one that is
+/// [seeThrough].
+class ViewerPage<T> extends Page<T> {
+  const ViewerPage({required this.child, this.seeThrough = false, super.key, super.name, super.arguments});
+  final Widget child;
+  final bool seeThrough;
+
+  @override
+  Route<T> createRoute(BuildContext context) => PageRouteBuilder<T>(
+    settings: this,
+    opaque: !seeThrough,
+    pageBuilder: (_, _, _) => const _PageChild(),
+    transitionDuration: context.motion(200),
+    reverseTransitionDuration: context.motion(160),
+    transitionsBuilder: (_, a, _, child) => FadeTransition(
+      opacity: a,
+      child: seeThrough ? ScaleTransition(scale: Tween(begin: .94, end: 1.0).animate(a), child: child) : child,
+    ),
+  );
+}
+
 /// What the page of the route shows now: a page can change while it is open.
 class _PageChild extends StatelessWidget {
   const _PageChild();
 
   @override
-  Widget build(BuildContext context) => (ModalRoute.settingsOf(context)! as PanelPage<dynamic>).child;
+  Widget build(BuildContext context) => switch (ModalRoute.settingsOf(context)) {
+    PanelPage(:final child) || FormPage(:final child) || ViewerPage(:final child) => child,
+    final other => throw StateError('No page of these: $other'),
+  };
 }
 
 /// A [PanelPage] as a page of the platform.

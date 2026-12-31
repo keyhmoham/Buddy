@@ -39,6 +39,24 @@ class PageAt {
   }
 }
 
+/// What a page that opens over another is on the window.
+enum OverShape {
+  /// A panel at the side of a wide window; a page or a sheet on a phone.
+  panel,
+
+  /// The whole window, whatever its width.
+  window,
+
+  /// A form: in the middle of a wide window, a sheet on a phone.
+  form,
+
+  /// Pictures or videos, over the whole window.
+  viewer,
+
+  /// The same with the page behind it in sight.
+  glass,
+}
+
 /// A page that opens over a place of the app.
 class OverPage {
   const OverPage(
@@ -47,7 +65,7 @@ class OverPage {
     this.width = 560,
     this.narrow = NarrowPanel.page,
     this.edge = DockedEdge.trailing,
-    this.fills = false,
+    this.shape = OverShape.panel,
     this.closeLabel = _close,
     this.under = const [],
   });
@@ -61,8 +79,7 @@ class OverPage {
   final NarrowPanel narrow;
   final DockedEdge edge;
 
-  /// It takes the whole window at any width.
-  final bool fills;
+  final OverShape shape;
 
   /// What the space beside the panel says that a tap there does.
   final String Function(AppLocalizations l) closeLabel;
@@ -87,17 +104,22 @@ class OverPage {
 
   Page<Object?> page(BuildContext context, GoRouterState state) {
     final child = this.child(path: state.pathParameters, query: state.uri.queryParameters, known: state.extra);
-    return fills
-        ? MaterialPage(key: state.pageKey, name: state.uri.path, child: child)
-        : PanelPage(
-            key: state.pageKey,
-            name: state.uri.path,
-            width: width,
-            narrow: narrow,
-            edge: edge,
-            barrierLabel: closeLabel(context.l10n),
-            child: child,
-          );
+    final key = state.pageKey, name = state.uri.path;
+    return switch (shape) {
+      OverShape.panel => PanelPage(
+        key: key,
+        name: name,
+        width: width,
+        narrow: narrow,
+        edge: edge,
+        barrierLabel: closeLabel(context.l10n),
+        child: child,
+      ),
+      OverShape.window => MaterialPage(key: key, name: name, child: child),
+      OverShape.form => FormPage(key: key, name: name, child: child),
+      OverShape.viewer => ViewerPage(key: key, name: name, child: child),
+      OverShape.glass => ViewerPage(key: key, name: name, seeThrough: true, child: child),
+    };
   }
 }
 
@@ -109,11 +131,11 @@ List<OverPage> tabbed(
   double width = 560,
   NarrowPanel narrow = NarrowPanel.page,
   DockedEdge edge = DockedEdge.trailing,
-  bool fills = false,
+  OverShape shape = OverShape.panel,
   String Function(AppLocalizations l) closeLabel = OverPage._close,
 }) => [
   for (final path in [path, '$path/:tab'])
-    OverPage(path, build, width: width, narrow: narrow, edge: edge, fills: fills, closeLabel: closeLabel),
+    OverPage(path, build, width: width, narrow: narrow, edge: edge, shape: shape, closeLabel: closeLabel),
 ];
 
 /// [page] once its library has loaded, in the colour of its part of the app.

@@ -11,10 +11,10 @@ import '../stories/profile_stories.dart';
 /// Someone a network shows whom the person may have no chat with: what [foundPageProvider] reads of them, with what was
 /// done to them and their posts since.
 class FoundProfileModel extends ProfileModel {
-  FoundProfileModel(ProviderContainer reads, this.actions, this.found)
+  FoundProfileModel(ProviderContainer reads, this.actions, this.found, {String tab = ''})
     : _place = foundPageProvider((finder: actions.search.finder, found: found)) {
     _state = reads.listen(_place, (_, _) => notifyListeners());
-    _reader = reads.read(_place.notifier);
+    _reader = reads.read(_place.notifier)..start(tab);
     deeds.addListener(notifyListeners);
   }
 

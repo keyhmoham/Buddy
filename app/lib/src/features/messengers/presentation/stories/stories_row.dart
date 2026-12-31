@@ -10,7 +10,6 @@ import '../../data/place_reads.dart';
 import '../../data/stories_seen.dart';
 import '../found/place_actions.dart';
 import 'story_rings.dart';
-import 'story_viewer.dart';
 
 /// Whose stories there are, on top of the chats: the new ones first, each with the badge of its network. Every network
 /// that names `stories` among its places is in it. Without a story there is no row.
@@ -68,7 +67,7 @@ class _StoriesRowState extends ConsumerState<StoriesRow> {
                   for (final f in rings)
                     if (isFresh(f, seen)) storyKey(f),
                 },
-                onOpen: (i) => unawaited(openStories(context, rings, i, actions)),
+                onOpen: (i) => unawaited(actions.openStories(context, rings, i)),
               ),
             ),
     );

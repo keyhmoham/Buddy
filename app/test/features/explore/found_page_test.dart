@@ -11,7 +11,7 @@ import 'package:tooti/src/domain/models/messenger_find.dart';
 import 'package:tooti/src/domain/models/messenger_group.dart';
 import 'package:tooti/src/domain/models/messenger_message.dart';
 import 'package:tooti/src/features/messengers/presentation/bridged_room_page.dart';
-import 'package:tooti/src/features/messengers/presentation/found/found_page.dart' show foundActions;
+import 'package:tooti/src/features/messengers/presentation/found/found_actions.dart' show FoundActions;
 import 'package:tooti/src/features/messengers/presentation/found/found_post.dart';
 import 'package:tooti/src/features/messengers/presentation/found/found_sheets.dart';
 import 'package:tooti/src/features/messengers/presentation/found/messenger_links.dart';
@@ -146,7 +146,7 @@ void main() {
       ),
     );
     final s = search.sources.firstWhere((x) => x.platform == platform);
-    unawaited(foundActions(search).open(at, FoundAt(s, f)));
+    unawaited(FoundActions(search).open(at, FoundAt(s, f)));
     await t.pump();
     await t.pump(const Duration(milliseconds: 600));
   }

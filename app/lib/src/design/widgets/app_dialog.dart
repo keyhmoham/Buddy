@@ -14,8 +14,20 @@ Future<T?> showAppDialog<T>(
   double maxWidth = 780,
   double maxHeight = 820,
   bool barrierDismissible = true,
-}) => showGeneralDialog<T>(
-  context: context,
+}) => Navigator.of(context, rootNavigator: true).push<T>(
+  appDialogRoute<T>(context, child, maxWidth: maxWidth, maxHeight: maxHeight, barrierDismissible: barrierDismissible),
+);
+
+/// The route of [showAppDialog].
+Route<T> appDialogRoute<T>(
+  BuildContext context,
+  Widget child, {
+  double maxWidth = 780,
+  double maxHeight = 820,
+  bool barrierDismissible = true,
+  RouteSettings? settings,
+}) => RawDialogRoute<T>(
+  settings: settings,
   barrierDismissible: barrierDismissible,
   barrierLabel: context.l10n.close,
   barrierColor: AppSurfaces.barrierOf(context),

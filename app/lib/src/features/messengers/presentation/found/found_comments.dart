@@ -33,10 +33,6 @@ import 'found_bar.dart';
 import 'found_sheets.dart';
 import 'picture_post.dart';
 
-/// Opens the comments of a post: over it on a phone, beside it on a wide window, where the video goes on in sight.
-Future<void> showPostTalk(BuildContext context, FoundAt post, FoundActions actions) =>
-    showAppSheet<void>(context, PostTalkView(post: post, actions: actions), heightFactor: .92, maxWidth: 440);
-
 /// A post whose picture says it on a page of its own, with everything said under it.
 class PicturePostPage extends StatelessWidget {
   const PicturePostPage({super.key, required this.found, required this.actions, this.onVideo});

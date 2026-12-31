@@ -11,7 +11,6 @@ import '../../../design/widgets/row_parts.dart';
 import '../../../domain/models/found_at.dart';
 import '../../../domain/models/messenger_find.dart';
 import '../../messengers/presentation/found/found_actions.dart';
-import '../../messengers/presentation/found/found_page.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/network_search.dart';
 import '../../messengers/presentation/found/picture_post.dart' show isPicturePost;
@@ -39,7 +38,7 @@ class _ExploreResultsState extends State<ExploreResults> {
   ExploreSearchController get c => widget.controller;
   NetworkSearch? get net => c.network;
   FoundActions? _found;
-  FoundActions get _actions => _found ??= foundActions(net!);
+  FoundActions get _actions => _found ??= FoundActions(net!);
 
   bool get _all => c.scope == ExploreScope.all;
 

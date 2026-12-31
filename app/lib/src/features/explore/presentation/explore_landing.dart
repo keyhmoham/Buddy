@@ -22,10 +22,8 @@ import '../../assistant/presentation/assistant_common.dart';
 import '../../assistant/presentation/today.dart';
 import '../../messengers/data/place_reads.dart';
 import '../../messengers/presentation/found/found_actions.dart';
-import '../../messengers/presentation/found/found_page.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/place_actions.dart';
-import '../../messengers/presentation/reels/reels_page.dart';
 import 'explore_search.dart';
 
 /// Explore at rest: the day, the places to go, what is popular in the person's
@@ -126,13 +124,13 @@ class _ExploreLandingState extends ConsumerState<ExploreLanding> {
                 key: const ValueKey('explore-reels'),
                 icon: AppIcons.clapperboard,
                 label: t('Reels', 'ریلز'),
-                onTap: () => unawaited(openReels(context, actions)),
+                onTap: () => unawaited(actions.openReels(context)),
               ),
           ],
         ),
         if (channels.isNotEmpty) ...[
           SectionTitle(t('Popular channels', 'کانال‌های محبوب'), more: t('More', 'بیشتر'), onMore: _channels),
-          ListCard(children: [for (final f in channels.take(_few)) _popularRow(foundActions(popular!), f)]),
+          ListCard(children: [for (final f in channels.take(_few)) _popularRow(FoundActions(popular!), f)]),
         ],
         widget.followed,
       ],

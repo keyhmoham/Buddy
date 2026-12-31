@@ -23,6 +23,7 @@ import '../../features/desk/presentation/widgets_library.dart';
 import '../../features/developer/presentation/developer_console.dart' deferred as developer;
 import '../../features/explore/presentation/channels_page.dart';
 import '../../features/feed/presentation/following_page.dart';
+import '../../features/messengers/presentation/connect_page.dart';
 import '../../features/messengers/presentation/found/network_search.dart';
 import '../../features/music/presentation/music_library_page.dart';
 import '../../features/settings/presentation/settings_entry.dart';
@@ -41,6 +42,7 @@ import '../../shared/widgets/notifications_menu.dart';
 import 'not_found_page.dart';
 import 'over_page.dart';
 import 'messenger_pages.dart';
+import 'network_pages.dart';
 import 'space_pages.dart';
 
 /// A library whose page loads when it is first opened.
@@ -68,6 +70,7 @@ String _closeProfile(AppLocalizations l) => l.closeProfile;
 /// the You page, Explore and a chat lead to.
 List<OverPage> overPages() => [
   ...spacePages(),
+  ...networkPages(),
   for (final (path, section) in const [
     ('people', 'Users'),
     ('agents', 'Agents'),
@@ -129,7 +132,7 @@ List<OverPage> overPages() => [
     narrow: NarrowPanel.sheet,
   ),
   OverPage('music', (_) => const MusicLibraryPage()),
-  OverPage('music/player', (_) => const MusicPlayerPage(), fills: true),
+  OverPage('music/player', (_) => const MusicPlayerPage(), shape: OverShape.window),
   OverPage('music/queue', (_) => const MusicQueue(), narrow: NarrowPanel.sheet),
   ...tabbed(
     'following',
@@ -152,7 +155,18 @@ List<OverPage> overPages() => [
     narrow: NarrowPanel.sheet,
     closeLabel: (l) => l.closeWidgetsLibrary,
   ),
-  OverPage('messengers', (_) => settingsPage(SettingsPane.messengers), closeLabel: (l) => l.data('Close messengers')),
+  OverPage(
+    'messengers',
+    (_) => settingsPage(SettingsPane.messengers),
+    closeLabel: (l) => l.data('Close messengers'),
+    under: [
+      OverPage(
+        'connect/:network',
+        (at) => ConnectPage(id: at['network'], local: at['on'] == 'device', known: at.known),
+        shape: OverShape.form,
+      ),
+    ],
+  ),
   ...tabbed(
     'notifications',
     (at) => NotificationsPage(tab: at['tab'], onTab: (tab) => at.move(AppPaths.notifications(tab))),
@@ -193,13 +207,13 @@ List<OverPage> overPages() => [
         _developer,
         () => developer.DeveloperConsole(page: at['page'], onPage: (page) => at.move(AppPaths.developer(page))),
       ),
-      fills: true,
+      shape: OverShape.window,
     ),
   for (final path in const ['admin', 'admin/:page'])
     OverPage(
       path,
       (at) => _adminPage(() => admin.AdminScreen(page: at['page'], onPage: (page) => at.move(AppPaths.admin(page)))),
-      fills: true,
+      shape: OverShape.window,
       under: path == 'admin' ? const [] : _adminDetails,
     ),
 ];
@@ -248,7 +262,7 @@ final _adminDetails = [
         ),
         _ => const NotFoundPage(),
       },
-      fills: true,
+      shape: OverShape.window,
     ),
 ];
 

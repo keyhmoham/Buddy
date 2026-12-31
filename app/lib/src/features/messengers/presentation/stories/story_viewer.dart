@@ -28,38 +28,26 @@ import '../on_video.dart';
 import '../row_avatar.dart';
 import 'story_rings.dart';
 
-/// Opens the stories of [rings], on the one at [at]; the others follow it. [atHome]: they were opened from the page of
-/// who told them, so that is where their name leads back to.
-Future<void> openStories(
-  BuildContext context,
-  List<FoundAt> rings,
-  int at,
-  FoundActions actions, {
-  bool atHome = false,
-}) async {
-  final to = await Navigator.of(context, rootNavigator: true).push<FoundAt>(
-    PageRouteBuilder<FoundAt>(
-      opaque: false,
-      pageBuilder: (_, _, _) => StoryViewer(rings: rings, first: at, actions: actions, atHome: atHome),
-      transitionDuration: context.motion(200),
-      reverseTransitionDuration: context.motion(160),
-      transitionsBuilder: (_, a, _, child) => FadeTransition(
-        opacity: a,
-        child: ScaleTransition(scale: Tween(begin: .94, end: 1.0).animate(a), child: child),
-      ),
-    ),
-  );
-  if (to != null && context.mounted) await actions.go(context, to);
-}
-
 /// Stories, one after the other: a tap at the page's end goes on, at its start back; holding stops, pulling down closes.
 /// Nobody is told that they were looked at.
 class StoryViewer extends ConsumerStatefulWidget {
-  const StoryViewer({super.key, required this.rings, required this.first, required this.actions, this.atHome = false});
+  const StoryViewer({
+    super.key,
+    required this.rings,
+    required this.first,
+    required this.actions,
+    this.atHome = false,
+    this.onRing,
+  });
   final List<FoundAt> rings;
   final int first;
   final FoundActions actions;
+
+  /// They were opened from the page of who told them.
   final bool atHome;
+
+  /// The stories of someone else are shown now.
+  final ValueChanged<FoundAt>? onRing;
 
   @override
   ConsumerState<StoryViewer> createState() => _StoryViewerState();
@@ -97,7 +85,10 @@ class _StoryViewerState extends ConsumerState<StoryViewer> {
   /// To who told them. Someone of a messenger is met in their chat, which opens where these stories were opened.
   void _owner(FoundAt f) {
     if (widget.atHome) return _close();
-    if (f.hit.chatId.isNotEmpty) return Navigator.of(context).pop(f);
+    if (f.hit.chatId.isNotEmpty) {
+      final below = Navigator.of(context)..pop();
+      return unawaited(widget.actions.go(below.context, f));
+    }
     unawaited(widget.actions.openAuthor(context, f));
   }
 
@@ -123,7 +114,10 @@ class _StoryViewerState extends ConsumerState<StoryViewer> {
     final pages = PageView.builder(
       controller: _pages,
       itemCount: widget.rings.length,
-      onPageChanged: (i) => setState(() => _at = i),
+      onPageChanged: (i) {
+        setState(() => _at = i);
+        widget.onRing?.call(widget.rings[i]);
+      },
       itemBuilder: (context, i) => _Teller(
         key: _open.putIfAbsent(i, GlobalKey<_TellerState>.new),
         ring: widget.rings[i],
@@ -433,7 +427,9 @@ class _TellerState extends ConsumerState<_Teller> with SingleTickerProviderState
   }
 
   Widget _head(BuildContext context, int count, Found? here) {
-    final r = widget.ring, h = r.hit;
+    final r = widget.ring;
+    // An address does not say whose stories they are: the network does.
+    final h = r.hit.title.isEmpty && r.hit.author.isEmpty ? ref.read(_reads).page?.about ?? r.hit : r.hit;
     final ts = here?.message?.ts ?? 0;
     // Kept stories have a name of their own, and nobody to go to.
     final owner = h.author.isNotEmpty, title = storyTitle(context, h);

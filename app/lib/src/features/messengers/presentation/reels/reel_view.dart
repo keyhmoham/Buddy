@@ -16,7 +16,6 @@ import '../../../../domain/models/found_at.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../../../../shared/media/clip_player.dart';
 import '../found/found_actions.dart';
-import '../found/found_comments.dart';
 import '../found/found_sheets.dart';
 import '../found/picture_post.dart';
 import '../on_video.dart';
@@ -264,7 +263,7 @@ class _ReelViewState extends ConsumerState<ReelView> {
             icon: AppIcons.chat,
             label: context.l10n.comments,
             count: deeds.count(_f, FoundActs.reply),
-            onTap: () => unawaited(showPostTalk(context, _f, _does)),
+            onTap: () => unawaited(_does.openTalk(context, _f)),
           ),
           if (h.can.contains(FoundActs.save))
             OnVideoButton(
