@@ -13,8 +13,11 @@ import 'row_parts.dart';
 
 /// The top of a tab: its name, and at most three round buttons.
 class PageTop extends StatelessWidget {
-  const PageTop({super.key, required this.title, this.actions = const []});
+  const PageTop({super.key, required this.title, this.leading, this.actions = const []});
   final String title;
+
+  /// Before the name: the logo, on the app's first page.
+  final Widget? leading;
   final List<Widget> actions;
 
   @override
@@ -24,6 +27,7 @@ class PageTop extends StatelessWidget {
       height: context.metrics.bar,
       child: Row(
         children: [
+          if (leading != null) ...[leading!, SizedBox(width: context.space(10))],
           Expanded(
             child: Semantics(
               header: true,

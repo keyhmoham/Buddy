@@ -364,6 +364,31 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
       case _SettingsPane.about:
         final body = TextStyle(height: 1.5, color: scheme.onSurfaceVariant);
         return [
+          Padding(
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 4, vertical: 12)),
+            child: Row(
+              children: [
+                const TootiLogo(size: 64),
+                SizedBox(width: context.space(16)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tootiName,
+                        style: TextStyle(
+                          fontSize: context.text.heading,
+                          fontWeight: context.weight(700),
+                          color: context.palette.ink,
+                        ),
+                      ),
+                      Text(context.l10n.whatTootiIsFor, style: body),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
           SettingsCard(
             caption: context.l10n.pricing,
             child: Text(appL10n.data(pricingBlurb), style: body),

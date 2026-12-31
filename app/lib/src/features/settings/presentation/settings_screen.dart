@@ -36,6 +36,7 @@ import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/scroll_edges.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/settings_kit.dart';
+import '../../../shared/brand/app_brand.dart';
 import '../../../shared/links/marketing_links.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';

@@ -22,5 +22,7 @@ void paint(int argb) {
     head.append(meta);
     web.document.documentElement?.setAttribute('style', 'background-color:$hex');
     web.document.body?.style.backgroundColor = hex;
+    // The splash of the next visit starts in this colour (web/index.html).
+    web.window.localStorage.setItem('tooti.page', hex);
   } catch (_) {}
 }

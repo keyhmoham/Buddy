@@ -94,6 +94,24 @@ hold it.
   (`design/customization/accents.dart`). A new theme picks its first one there
   and brings no list of its own.
 
+## The logo
+
+The parrot has one drawing, `tool/logo/render.js`, which writes every icon and
+launch picture, and the same lines in the app (`shared/brand/tooti_bird.dart`),
+where it stays sharp and can move. Change both together.
+
+* `TootiLogo` is the sign before a title: on the Chats tab, and beside the name
+  (`AppBrand`). It is not mirrored in Persian and not in the accent.
+* `TootiParrot` is the one that lives, on the sign-in page only: it repeats the
+  name that is written and lifts its wing in front of its eye at a password. It
+  never says or keeps anything of a password. As a figure it looks to the form,
+  so there it is mirrored.
+* The web splash, the launch screens of Android and iOS and `TootiSplash` are one
+  picture on the colour of the page, light and dark; a test holds the colours
+  together. A phone cannot know the theme picked in the app before it runs, so
+  its launch screen follows the device; the web splash starts in the colour the
+  app was last seen in.
+
 ## Avatars
 
 `AppAvatar` draws every picture of a person, an agent, a space, a room or a chat,

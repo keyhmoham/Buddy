@@ -11,9 +11,9 @@ import '../../../core/utils/error_text.dart';
 import '../../../data/providers.dart';
 import '../../../data/services/federated_sign_in.dart';
 import '../../../data/services/session.dart';
-import '../../../design/customization/app_style.dart';
 import '../../../design/customization/props/color_props.dart';
 import '../../../design/customization/theme_pack_controller.dart';
+import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/app_settings.dart';
 import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/style_context.dart';
@@ -23,13 +23,14 @@ import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../design/widgets/sky_backdrop.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../domain/models/auth_config.dart';
+import '../../../shared/brand/app_brand.dart';
+import '../../../shared/brand/tooti_splash.dart';
 import '../../../shared/links/marketing_links.dart';
-import '../../../shared/widgets/app_brand.dart';
 import '../../themes/data/session_theme_sync.dart';
 import '../data/sign_in_ways.dart';
+import 'auth_scene.dart';
 import 'google_sign_in_button.dart';
 import 'sso_sign_in.dart';
 import 'verify_code_form.dart';
@@ -85,7 +86,7 @@ class _AuthGateState extends ConsumerState<AuthGate> {
   @override
   Widget build(BuildContext context) {
     final (ready, loggedIn) = ref.watch(sessionProvider.select((s) => (s.ready, s.isLoggedIn)));
-    if (!ready) return const Scaffold(body: SafeArea(child: SkeletonPage()));
+    if (!ready) return const TootiSplash();
     return loggedIn ? widget.child : const _SignedOut();
   }
 }
@@ -145,6 +146,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
   final passwordController = TextEditingController();
   final inviteController = TextEditingController();
 
+  /// Where the person is writing, for the parrot.
+  final _nameFocus = FocusNode(), _emailFocus = FocusNode(), _passwordFocus = FocusNode();
+
+  /// The last try did not work, until something is changed.
+  bool _failed = false;
+
   /// How the node takes new people (`auth.config`): open, by invite code or
   /// closed, and whether a new account verifies its email before signing in.
   AuthConfig get _config => ref.read(signInWaysProvider).value?.config ?? const AuthConfig();
@@ -163,12 +170,19 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
       ..addListener(() {
         if (!tabs.indexIsChanging && mounted) setState(() {});
       });
+    for (final field in [accountController, handleController, emailController, passwordController]) {
+      field.addListener(_forgetFailure);
+    }
     _googleTokens = FederatedSignIn.instance.googleTokens.listen(_finishGoogle);
     _googleErrors = FederatedSignIn.instance.googleErrors.listen(_providerError);
     ref.listenManual(signInWaysProvider, (_, now) {
       if (now.value?.config.signupClosed ?? false) tabs.index = 0;
     });
     unawaited(_finishSso());
+  }
+
+  void _forgetFailure() {
+    if (_failed) setState(() => _failed = false);
   }
 
   /// Finishes a sign-in with a company that came back to this page.
@@ -199,6 +213,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
     accountController.dispose();
     passwordController.dispose();
     inviteController.dispose();
+    _nameFocus.dispose();
+    _emailFocus.dispose();
+    _passwordFocus.dispose();
     _googleTokens?.cancel();
     _googleErrors?.cancel();
     super.dispose();
@@ -237,6 +254,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
       }
     }
     if (!ok && mounted) {
+      setState(() => _failed = true);
       context.showMessage(_failure ?? context.l10n.authenticationFailed);
     }
   }
@@ -380,57 +398,75 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
   @override
   Widget build(BuildContext context) {
     final busy = ref.watch(sessionProvider.select((s) => s.busy));
+    // A platform has a name of its own; the slug stands in until the node answers.
+    final platform = PlatformMode.active
+        ? switch (ref.watch(platformInfoProvider).value?.name) {
+            null || '' => PlatformMode.slug,
+            final name => name,
+          }
+        : null;
+    final text = PlatformMode.active ? context.l10n.signInOrCreateYourAccount : context.l10n.whatTootiIsFor;
+    final name = _creating ? handleController : accountController;
+    Widget withMoment(Widget Function(AuthMoment moment) build) => ListenableBuilder(
+      listenable: Listenable.merge([name, _nameFocus, _emailFocus, _passwordFocus]),
+      builder: (context, _) => build(
+        AuthMoment(
+          creating: _creating,
+          name: name.text,
+          secret: _passwordFocus.hasFocus,
+          writing: _nameFocus.hasFocus || _emailFocus.hasFocus,
+          busy: busy,
+          failed: _failed,
+        ),
+      ),
+    );
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: SkyBackdrop(
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: context.insets(const EdgeInsets.all(24)),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const AppBrand(),
-                    // A platform has a name of its own.
-                    if (PlatformMode.active) ...[
-                      SizedBox(height: context.space(12)),
-                      Text(
-                        switch (ref.watch(platformInfoProvider).value?.name) {
-                          // The slug stands in until the node answers.
-                          null || '' => PlatformMode.slug,
-                          final name => name,
-                        },
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final wide = box.maxWidth >= Breakpoints.expanded && box.maxHeight >= 520;
+            final form = Center(
+              child: SingleChildScrollView(
+                padding: context.insets(const EdgeInsets.all(16)),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!wide)
+                        withMoment(
+                          (moment) => AuthScene(
+                            moment: moment,
+                            title: platform ?? tootiName,
+                            text: text,
+                            low: box.maxHeight < 520,
+                          ),
+                        ),
+                      _panel(context, busy),
+                      if (!PlatformMode.active) ...[SizedBox(height: context.space(8)), const MarketingLinkRow()],
                     ],
-                    SizedBox(height: context.space(8)),
-                    Text(
-                      PlatformMode.active ? context.l10n.signInOrCreateYourAccount : context.l10n.whatTootiIsFor,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: context.text.body, height: 1.5, color: context.palette.secondary),
-                    ),
-                    SizedBox(height: context.space(28)),
-                    // A node that takes no new people offers only signing in.
-                    if (!_config.signupClosed) ...[
-                      SegmentedTabBar(
-                        controller: tabs,
-                        labels: [appL10n.data('Log in'), appL10n.data('Create account')],
-                      ),
-                      SizedBox(height: context.space(12)),
-                    ],
-                    _panel(context, busy),
-                    SizedBox(height: context.space(12)),
-                    if (!PlatformMode.active) const MarketingLinkRow(),
-                    SizedBox(height: context.space(16)),
-                    if (busy) const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
+            );
+            if (!wide) return form;
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  flex: 11,
+                  child: Padding(
+                    padding: context.insets(const EdgeInsets.all(16)),
+                    child: withMoment(
+                      (moment) =>
+                          AuthPicture(moment: moment, title: platform, text: text, networks: !PlatformMode.active),
+                    ),
+                  ),
+                ),
+                Expanded(flex: 9, child: form),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -442,116 +478,140 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
     final google = ways?.google ?? false, apple = ways?.apple ?? false;
     final companies = ref.watch(companySignInProvider).value ?? const [];
     return SoftCard(
-      padding: context.insets(const EdgeInsets.all(20)),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (!_creating) ...[
-            AppTextField(
-              controller: accountController,
-              label: context.l10n.handleOrEmail,
-              action: TextInputAction.next,
-            ),
-            SizedBox(height: context.space(12)),
-          ] else ...[
-            AppTextField(controller: handleController, label: context.l10n.handle, action: TextInputAction.next),
-            SizedBox(height: context.space(12)),
-            AppTextField(
-              controller: emailController,
-              label: context.l10n.email,
-              action: TextInputAction.next,
-              keyboard: TextInputType.emailAddress,
-            ),
-            SizedBox(height: context.space(12)),
-            if (_config.inviteOnly) ...[
+      padding: context.insets(const EdgeInsets.fromLTRB(20, 16, 20, 12)),
+      child: AutofillGroup(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // A node that takes no new people offers only signing in.
+            if (!_config.signupClosed) ...[
+              SegmentedTabBar(
+                controller: tabs,
+                width: double.infinity,
+                labels: [appL10n.data('Log in'), appL10n.data('Create account')],
+              ),
+              SizedBox(height: context.space(16)),
+            ],
+            if (!_creating) ...[
               AppTextField(
-                controller: inviteController,
-                label: context.l10n.inviteCode,
-                help: context.l10n.thisNodeTakesNewPeopleBy,
+                controller: accountController,
+                focusNode: _nameFocus,
+                label: context.l10n.handleOrEmail,
+                autofill: const [AutofillHints.username],
                 action: TextInputAction.next,
               ),
               SizedBox(height: context.space(12)),
-            ],
-          ],
-          AppTextField(
-            controller: passwordController,
-            label: context.l10n.password,
-            obscure: true,
-            autofill: [_creating ? AutofillHints.newPassword : AutofillHints.password],
-            onSubmitted: (_) => _submit(),
-          ),
-          SizedBox(height: context.space(20)),
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: FilledButton(
-              onPressed: busy ? null : _submit,
-              child: Text(_creating ? context.l10n.createAccount : context.l10n.logIn),
-            ),
-          ),
-          if (!_creating)
-            Align(
-              alignment: Alignment.center,
-              child: TextButton(onPressed: _forgotPassword, child: Text(context.l10n.forgotPassword)),
-            )
-          else
-            Align(
-              alignment: Alignment.center,
-              child: TextButton(onPressed: _verifyEmail, child: Text(context.l10n.verifyEmail)),
-            ),
-          if (read.isLoading || google || apple || companies.isNotEmpty) ...[
-            SizedBox(height: context.space(8)),
-            Row(
-              children: [
-                const Expanded(child: RowLine(inset: 0)),
-                Padding(
-                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 10)),
-                  child: Text(inLanguage('or', 'یا'), style: AppRow.subtitleStyle(context)),
-                ),
-                const Expanded(child: RowLine(inset: 0)),
-              ],
-            ),
-            SizedBox(height: context.space(10)),
-            if (read.isLoading) ...[
-              const SkeletonField(height: 48),
-              SizedBox(height: context.space(10)),
-              const SkeletonField(height: 48),
             ] else ...[
-              if (google)
-                SizedBox(
-                  width: double.infinity,
-                  child: buildGoogleSignInButton(ready: ways!.googleReady, busy: busy, onPressed: _googleOAuth),
+              AppTextField(
+                controller: handleController,
+                focusNode: _nameFocus,
+                label: context.l10n.handle,
+                action: TextInputAction.next,
+                autofill: const [AutofillHints.newUsername],
+              ),
+              SizedBox(height: context.space(12)),
+              AppTextField(
+                controller: emailController,
+                focusNode: _emailFocus,
+                autofill: const [AutofillHints.email],
+                label: context.l10n.email,
+                action: TextInputAction.next,
+                keyboard: TextInputType.emailAddress,
+              ),
+              SizedBox(height: context.space(12)),
+              if (_config.inviteOnly) ...[
+                AppTextField(
+                  controller: inviteController,
+                  label: context.l10n.inviteCode,
+                  help: context.l10n.thisNodeTakesNewPeopleBy,
+                  action: TextInputAction.next,
                 ),
-              if (google && apple) SizedBox(height: context.space(10)),
-              if (apple)
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: OutlinedButton.icon(
-                    onPressed: busy ? null : _appleOAuth,
-                    icon: const Icon(Icons.apple),
-                    label: Text(context.l10n.continueWithApple),
+                SizedBox(height: context.space(12)),
+              ],
+            ],
+            AppTextField(
+              controller: passwordController,
+              focusNode: _passwordFocus,
+              label: context.l10n.password,
+              obscure: true,
+              autofill: [_creating ? AutofillHints.newPassword : AutofillHints.password],
+              onSubmitted: (_) => _submit(),
+            ),
+            SizedBox(height: context.space(20)),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: FilledButton(
+                onPressed: busy ? null : _submit,
+                child: busy
+                    ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : Text(_creating ? context.l10n.createAccount : context.l10n.logIn),
+              ),
+            ),
+            if (!_creating)
+              Align(
+                alignment: Alignment.center,
+                child: TextButton(onPressed: _forgotPassword, child: Text(context.l10n.forgotPassword)),
+              )
+            else
+              Align(
+                alignment: Alignment.center,
+                child: TextButton(onPressed: _verifyEmail, child: Text(context.l10n.verifyEmail)),
+              ),
+            if (read.isLoading || google || apple || companies.isNotEmpty) ...[
+              SizedBox(height: context.space(8)),
+              Row(
+                children: [
+                  const Expanded(child: RowLine(inset: 0)),
+                  Padding(
+                    padding: context.insets(const EdgeInsets.symmetric(horizontal: 10)),
+                    child: Text(inLanguage('or', 'یا'), style: AppRow.subtitleStyle(context)),
                   ),
-                ),
-              if (companies.isNotEmpty) ...[
+                  const Expanded(child: RowLine(inset: 0)),
+                ],
+              ),
+              SizedBox(height: context.space(10)),
+              if (read.isLoading) ...[
+                const SkeletonField(height: 48),
                 SizedBox(height: context.space(10)),
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: OutlinedButton.icon(
-                    onPressed: busy ? null : _sso,
-                    icon: const Icon(AppIcons.building2),
-                    label: Text(
-                      companies.length == 1
-                          ? context.l10n.continueWith(companies.first)
-                          : context.l10n.continueWithSingleSignOn,
+                const SkeletonField(height: 48),
+              ] else ...[
+                if (google)
+                  SizedBox(
+                    width: double.infinity,
+                    child: buildGoogleSignInButton(ready: ways!.googleReady, busy: busy, onPressed: _googleOAuth),
+                  ),
+                if (google && apple) SizedBox(height: context.space(10)),
+                if (apple)
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: OutlinedButton.icon(
+                      onPressed: busy ? null : _appleOAuth,
+                      icon: const Icon(Icons.apple),
+                      label: Text(context.l10n.continueWithApple),
                     ),
                   ),
-                ),
+                if (companies.isNotEmpty) ...[
+                  SizedBox(height: context.space(10)),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: OutlinedButton.icon(
+                      onPressed: busy ? null : _sso,
+                      icon: const Icon(AppIcons.building2),
+                      label: Text(
+                        companies.length == 1
+                            ? context.l10n.continueWith(companies.first)
+                            : context.l10n.continueWithSingleSignOn,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ],
           ],
-        ],
+        ),
       ),
     );
   }
