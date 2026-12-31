@@ -31,3 +31,20 @@ final findSourceProvider = FutureProvider.autoDispose.family<FindSource?, ({Stri
   final all = search.sources.where((s) => s.platform == of.network);
   return all.where((s) => s.login == of.login).firstOrNull ?? all.firstOrNull;
 });
+
+/// The short video [id] of [network] that an address names; null when it can
+/// not be read any more.
+final linkedReelProvider = FutureProvider.autoDispose.family<FoundAt?, ({String network, String login, String id})>((
+  ref,
+  of,
+) async {
+  final source = await ref.watch(findSourceProvider((network: of.network, login: of.login)).future);
+  final search = ref.watch(placeActionsProvider)?.search;
+  if (source == null || search == null) return null;
+  try {
+    final about = (await search.finder.foundPage(source.platform, source.login, of.id)).about;
+    return about == null ? null : FoundAt(source, about);
+  } catch (_) {
+    return null;
+  }
+});

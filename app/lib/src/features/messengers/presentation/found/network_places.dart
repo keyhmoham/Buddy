@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -75,18 +73,7 @@ class _ReelsPlaceState extends ConsumerState<ReelsPlace> {
   late final _known = widget.known is ReelsHere ? widget.known! as ReelsHere : null;
 
   // Where it was opened: the address goes on from there.
-  late final _network = widget.network, _id = widget.id;
-  Future<FoundAt?>? _start;
-
-  /// The video itself; without one that can still be read, the others show.
-  Future<FoundAt?> _read(FindSource source, FoundActions actions) async {
-    try {
-      final page = await actions.search.finder.foundPage(source.platform, source.login, _id);
-      return page.about == null ? null : FoundAt(source, page.about!);
-    } catch (_) {
-      return null;
-    }
-  }
+  late final _network = widget.network, _login = widget.login, _id = widget.id;
 
   Widget _reels(FoundActions actions, {FoundAt? start}) =>
       ReelsPage(actions: actions, start: start, onReel: (reel) => widget.onMove(actions.reelAddress(reel)));
@@ -100,16 +87,16 @@ class _ReelsPlaceState extends ConsumerState<ReelsPlace> {
     }
     return _Asked(
       network: _network,
-      login: widget.login,
-      builder: (source, actions) => FutureBuilder(
-        future: _start ??= _read(source, actions),
-        builder: (context, read) => read.connectionState == ConnectionState.done
-            ? _reels(actions, start: read.data)
-            : const ColoredBox(
-                color: Colors.black,
-                child: Center(child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.4)),
-              ),
-      ),
+      login: _login,
+      builder: (_, actions) {
+        final read = ref.watch(linkedReelProvider((network: _network, login: _login, id: _id)));
+        // Without the video, the others show.
+        if (!read.isLoading) return _reels(actions, start: read.value);
+        return const ColoredBox(
+          color: Colors.black,
+          child: Center(child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.4)),
+        );
+      },
     );
   }
 }

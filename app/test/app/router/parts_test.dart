@@ -102,7 +102,7 @@ void main() {
       await tap(tester, find.descendant(of: find.byType(LibraryPanel), matching: find.byTooltip('Room profile')).first);
       expect(browser.address, startsWith('/rooms/'));
       await browser.back();
-      expect(browser.address, '$atlas/a1');
+      expect(browser.address, '$atlas/a1/library/rooms', reason: 'the library is still open under it');
       expect(find.byType(WorkspaceScreen), findsOneWidget);
       await browser.forward();
       expect(browser.address, startsWith('/rooms/'));

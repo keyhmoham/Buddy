@@ -577,11 +577,7 @@ void main() {
 
     tester.view.physicalSize = const Size(390, 844);
     await tester.pumpAndSettle();
-    // The room stays open when the window becomes a phone's.
-    await tester.tap(find.byIcon(AppIcons.more).first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Rooms and workspace'));
-    await tester.pumpAndSettle();
+    // The room and its library stay open when the window becomes a phone's.
     await tester.tap(find.byTooltip('Files'));
     await tester.pumpAndSettle();
     expect(find.text('README.md'), findsOneWidget);
