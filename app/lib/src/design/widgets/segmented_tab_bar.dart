@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../customization/app_style.dart';
 import '../customization/props/props.dart';
 import '../layout/breakpoints.dart';
 import '../theme/theme_chrome.dart';
@@ -30,6 +31,7 @@ class SegmentedTabBar extends StatefulWidget {
     this.width,
     this.selectedIndex,
     this.onTap,
+    this.even = false,
   });
 
   final List<String> labels;
@@ -39,6 +41,9 @@ class SegmentedTabBar extends StatefulWidget {
   final List<int>? counts;
   final TabController? controller;
   final bool compact;
+
+  /// Two or three short choices as wide as their card: equal parts in a groove, and the mark slides between them.
+  final bool even;
   final AlignmentGeometry alignment;
 
   /// The widest the pill may grow before its tabs scroll.
@@ -127,6 +132,9 @@ class _SegmentedTabBarState extends State<SegmentedTabBar> with TickerProviderSt
             ),
           )
         : ShapeDecoration(color: p.soft, shape: shape);
+    if (widget.even && !underline) {
+      return _EvenTabs(controller: tabs, labels: labels, height: height, style: other, onTap: widget.onTap);
+    }
     final (track, inset) = switch (look) {
       TabsLook.pill => (
         ShapeDecoration(
@@ -211,6 +219,108 @@ class _SegmentedTabBarState extends State<SegmentedTabBar> with TickerProviderSt
                   ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// See [SegmentedTabBar.even].
+class _EvenTabs extends StatelessWidget {
+  const _EvenTabs({
+    required this.controller,
+    required this.labels,
+    required this.height,
+    required this.style,
+    this.onTap,
+  });
+  final TabController controller;
+  final List<String> labels;
+  final double height;
+  final TextStyle style;
+  final ValueChanged<int>? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette, dark = Theme.of(context).brightness == Brightness.dark;
+    final corner = context.style(ShapeProps.tabs);
+    final chosen = style.copyWith(fontWeight: context.weight(700), color: dark ? p.ink : p.accentText);
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      role: SemanticsRole.tabBar,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(color: context.surfaceColor(SurfaceRole.inset), shape: context.style.shape(corner)),
+        child: Padding(
+          padding: context.insets(const EdgeInsets.all(4)),
+          child: AnimatedBuilder(
+            animation: controller.animation!,
+            builder: (context, _) {
+              final at = controller.animation!.value.clamp(0, labels.length - 1).toDouble();
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: Align(
+                      alignment: AlignmentDirectional(labels.length < 2 ? 0 : 2 * at / (labels.length - 1) - 1, 0),
+                      child: FractionallySizedBox(
+                        widthFactor: 1 / labels.length,
+                        heightFactor: 1,
+                        child: DecoratedBox(
+                          decoration: ShapeDecoration(
+                            color: dark ? Color.alphaBlend(p.accent.withValues(alpha: .36), p.card) : p.card,
+                            shape: context.style.shape(corner),
+                            shadows: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: dark ? .3 : .1),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      for (final (i, label) in labels.indexed)
+                        Expanded(
+                          child: Semantics(
+                            role: SemanticsRole.tab,
+                            selected: controller.index == i,
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                customBorder: context.style.shape(corner),
+                                onTap: () {
+                                  if (controller.index != i) {
+                                    controller.animateTo(i, duration: context.motion(260), curve: Curves.easeOutCubic);
+                                  }
+                                  onTap?.call(i);
+                                },
+                                child: SizedBox(
+                                  height: math.max(height, 40),
+                                  child: Center(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        label,
+                                        maxLines: 1,
+                                        style: TextStyle.lerp(style, chosen, (1 - (at - i).abs()).clamp(0, 1)),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }

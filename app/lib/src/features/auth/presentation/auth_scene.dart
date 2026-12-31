@@ -64,10 +64,15 @@ class AuthScene extends StatelessWidget {
   /// There is little room, as over a keyboard: only the parrot and what it says.
   final bool low;
 
+  static double _disc(bool low) => low ? 92 : 156;
+
+  /// How far from the end of the page the middle of the parrot's body is, where it stands on the form.
+  static double perch(BuildContext context, {required bool low}) => context.space(low ? 12 : 16) + _disc(low) * .44;
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette, rtl = Directionality.of(context) == TextDirection.rtl;
-    final disc = low ? 92.0 : 156.0;
+    final disc = _disc(low);
     // Behind the form it stands, so its lowest part is not seen.
     final sunk = disc * .13;
     return Padding(

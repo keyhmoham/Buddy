@@ -23,13 +23,13 @@ import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../design/widgets/soft_card.dart';
 import '../../../domain/models/auth_config.dart';
 import '../../../shared/brand/app_brand.dart';
 import '../../../shared/brand/tooti_splash.dart';
 import '../../../shared/links/marketing_links.dart';
 import '../../themes/data/session_theme_sync.dart';
 import '../data/sign_in_ways.dart';
+import 'auth_card.dart';
 import 'auth_scene.dart';
 import 'google_sign_in_button.dart';
 import 'sso_sign_in.dart';
@@ -140,6 +140,7 @@ class AuthScreen extends ConsumerStatefulWidget {
 
 class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProviderStateMixin {
   late final TabController tabs;
+  int _tab = 0;
   final handleController = TextEditingController();
   final emailController = TextEditingController();
   final accountController = TextEditingController();
@@ -168,7 +169,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
     super.initState();
     tabs = TabController(length: 2, vsync: this)
       ..addListener(() {
-        if (!tabs.indexIsChanging && mounted) setState(() {});
+        if (tabs.index != _tab && mounted) setState(() => _tab = tabs.index);
       });
     for (final field in [accountController, handleController, emailController, passwordController]) {
       field.addListener(_forgetFailure);
@@ -425,6 +426,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
         child: LayoutBuilder(
           builder: (context, box) {
             final wide = box.maxWidth >= Breakpoints.expanded && box.maxHeight >= 520;
+            final low = box.maxHeight < 520;
             final form = Center(
               child: SingleChildScrollView(
                 padding: context.insets(const EdgeInsets.all(16)),
@@ -435,14 +437,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
                     children: [
                       if (!wide)
                         withMoment(
-                          (moment) => AuthScene(
-                            moment: moment,
-                            title: platform ?? tootiName,
-                            text: text,
-                            low: box.maxHeight < 520,
-                          ),
+                          (moment) => AuthScene(moment: moment, title: platform ?? tootiName, text: text, low: low),
                         ),
-                      _panel(context, busy),
+                      _panel(context, busy, wide: wide, low: low),
                       if (!PlatformMode.active) ...[SizedBox(height: context.space(8)), const MarketingLinkRow()],
                     ],
                   ),
@@ -472,13 +469,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
     );
   }
 
-  Widget _panel(BuildContext context, bool busy) {
+  Widget _panel(BuildContext context, bool busy, {required bool wide, required bool low}) {
     final read = ref.watch(signInWaysProvider);
     final ways = read.value;
     final google = ways?.google ?? false, apple = ways?.apple ?? false;
     final companies = ref.watch(companySignInProvider).value ?? const [];
-    return SoftCard(
-      padding: context.insets(const EdgeInsets.fromLTRB(20, 16, 20, 12)),
+    return AuthCard(
+      perch: wide ? null : AuthScene.perch(context, low: low),
+      foot: low ? .7 : 1,
       child: AutofillGroup(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -487,7 +485,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
             if (!_config.signupClosed) ...[
               SegmentedTabBar(
                 controller: tabs,
-                width: double.infinity,
+                even: true,
                 labels: [appL10n.data('Log in'), appL10n.data('Create account')],
               ),
               SizedBox(height: context.space(16)),
@@ -497,6 +495,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
                 controller: accountController,
                 focusNode: _nameFocus,
                 label: context.l10n.handleOrEmail,
+                icon: AppIcons.person,
                 autofill: const [AutofillHints.username],
                 action: TextInputAction.next,
               ),
@@ -506,6 +505,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
                 controller: handleController,
                 focusNode: _nameFocus,
                 label: context.l10n.handle,
+                icon: AppIcons.at,
                 action: TextInputAction.next,
                 autofill: const [AutofillHints.newUsername],
               ),
@@ -515,6 +515,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
                 focusNode: _emailFocus,
                 autofill: const [AutofillHints.email],
                 label: context.l10n.email,
+                icon: AppIcons.mail,
                 action: TextInputAction.next,
                 keyboard: TextInputType.emailAddress,
               ),
@@ -533,31 +534,28 @@ class _AuthScreenState extends ConsumerState<AuthScreen> with SingleTickerProvid
               controller: passwordController,
               focusNode: _passwordFocus,
               label: context.l10n.password,
+              icon: AppIcons.lock,
               obscure: true,
               autofill: [_creating ? AutofillHints.newPassword : AutofillHints.password],
               onSubmitted: (_) => _submit(),
             ),
-            SizedBox(height: context.space(20)),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: FilledButton(
-                onPressed: busy ? null : _submit,
-                child: busy
-                    ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(_creating ? context.l10n.createAccount : context.l10n.logIn),
-              ),
-            ),
-            if (!_creating)
-              Align(
-                alignment: Alignment.center,
-                child: TextButton(onPressed: _forgotPassword, child: Text(context.l10n.forgotPassword)),
-              )
+            if (_creating)
+              SizedBox(height: context.space(20))
             else
               Align(
-                alignment: Alignment.center,
-                child: TextButton(onPressed: _verifyEmail, child: Text(context.l10n.verifyEmail)),
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(onPressed: _forgotPassword, child: Text(context.l10n.forgotPassword)),
               ),
+            AuthButton(
+              label: _creating ? context.l10n.createAccount : context.l10n.logIn,
+              busy: busy,
+              onPressed: _submit,
+            ),
+            if (_creating) ...[
+              SizedBox(height: context.space(8)),
+              TextButton(onPressed: _verifyEmail, child: Text(context.l10n.verifyEmail)),
+            ] else
+              SizedBox(height: context.space(8)),
             if (read.isLoading || google || apple || companies.isNotEmpty) ...[
               SizedBox(height: context.space(8)),
               Row(

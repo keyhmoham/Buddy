@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tooti/src/design/customization/default_theme_packs.dart';
 import 'package:tooti/src/design/theme/app_theme.dart';
+import 'package:tooti/src/design/widgets/segmented_tab_bar.dart';
+import 'package:tooti/src/features/auth/presentation/auth_card.dart';
 import 'package:tooti/src/features/auth/presentation/auth_scene.dart';
 import 'package:tooti/src/shared/brand/app_brand.dart';
 import 'package:tooti/src/shared/brand/tooti_parrot.dart';
@@ -58,6 +60,29 @@ void main() {
       expect(parrot(tester).size, lessThan(before));
       expect(tester.takeException(), isNull);
     });
+  });
+
+  testWidgets('the card has a half for each way in, and names the forgotten password only where there is one', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'tooti.theme': '{"locale":"en"}'});
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(TestApp(FakeTootiService()).app);
+    await tester.pumpAndSettle();
+    final tabs = find.byType(SegmentedTabBar), button = find.byType(AuthButton);
+    double middle(String label) => tester.getCenter(find.descendant(of: tabs, matching: find.text(label))).dx;
+    final bar = tester.getRect(tabs);
+    expect(middle('Log in') - bar.left, moreOrLessEquals(bar.right - middle('Create account'), epsilon: 1));
+    expect(find.descendant(of: button, matching: find.text('Log in')), findsOneWidget);
+    expect(find.text('Forgot password?'), findsOneWidget);
+
+    await tester.tap(find.descendant(of: tabs, matching: find.text('Create account')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: button, matching: find.text('Create account')), findsOneWidget);
+    expect(find.text('Forgot password?'), findsNothing);
+    expect(find.text('Verify email'), findsOneWidget);
   });
 
   testWidgets('the logo stands before the name of the chats page, on its start side', (tester) async {

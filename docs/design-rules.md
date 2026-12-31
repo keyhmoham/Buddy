@@ -106,6 +106,10 @@ where it stays sharp and can move. Change both together.
   name that is written and lifts its wing in front of its eye at a password. It
   never says or keeps anything of a password. As a figure it looks to the form,
   so there it is mirrored.
+* The card of that page is its own (`AuthCard`, `AuthButton`): it is the one
+  thing there, so it is lifted off the page, and on a phone the parrot holds on
+  to its edge. Its two tabs are `SegmentedTabBar(even: true)`, equal halves for
+  a form of two or three. Do not use the glowing button on any other page.
 * The web splash, the launch screens of Android and iOS and `TootiSplash` are one
   picture on the colour of the page, light and dark; a test holds the colours
   together. A phone cannot know the theme picked in the app before it runs, so
