@@ -13,7 +13,7 @@ import '../../design/widgets/panel_page.dart';
 import '../../domain/models/post.dart';
 import '../../features/account/domain/account_area.dart';
 import '../../features/account/presentation/account_panel.dart';
-import '../../features/admin/presentation/admin_screen.dart' deferred as admin;
+import '../../features/admin/presentation/admin_entry.dart' deferred as admin;
 import '../../features/agents/presentation/my_agents_page.dart' deferred as my_agents;
 import '../../features/assistant/presentation/tasks_panel.dart';
 import '../../features/chats/presentation/requests_panel.dart';
@@ -46,6 +46,9 @@ class PageAt {
 
   String operator [](String name) => path[name] ?? query[name] ?? '';
 
+  /// The row of the list that opened it.
+  Map<String, dynamic> get row => known is Map<String, dynamic> ? known! as Map<String, dynamic> : const {};
+
   /// What the page is about: an id, or a name where nobody has the id.
   ({String id, String name}) get subject {
     final (:id, :name) = AppPaths.idOrName(this['id']);
@@ -63,6 +66,7 @@ class OverPage {
     this.edge = DockedEdge.trailing,
     this.fills = false,
     this.closeLabel = _close,
+    this.under = const [],
   });
 
   /// Its address, as the router writes it, with no `/` before it.
@@ -80,6 +84,18 @@ class OverPage {
   /// What the space beside the panel says that a tap there does.
   final String Function(AppLocalizations l) closeLabel;
   static String _close(AppLocalizations l) => l.data('Close panel');
+
+  /// The pages that open from it, by the rest of their address. It is under
+  /// them, also when a link leads there.
+  final List<OverPage> under;
+
+  /// The page as a route, with those [under] it.
+  GoRoute route(GlobalKey<NavigatorState> navigator) => GoRoute(
+    path: path,
+    parentNavigatorKey: navigator,
+    pageBuilder: page,
+    routes: [for (final next in under) next.route(navigator)],
+  );
 
   Page<Object?> page(BuildContext context, GoRouterState state) {
     final child = build(PageAt(path: state.pathParameters, query: state.uri.queryParameters, known: state.extra));
@@ -217,18 +233,56 @@ List<OverPage> overPages() => [
   for (final path in const ['admin', 'admin/:page'])
     OverPage(
       path,
-      (at) => AdminOnly(
-        child: _later(
-          _admin,
-          () => Builder(
-            builder: (context) => admin.AdminScreen(
-              page: at['page'],
-              onPage: (page) => AppRoutes.current.move(context, AppPaths.admin(page)),
-            ),
-          ),
-          accent: ColorProps.admin,
+      (at) => _adminPage(
+        (context) => admin.AdminScreen(
+          page: at['page'],
+          onPage: (page) => AppRoutes.current.move(context, AppPaths.admin(page)),
         ),
       ),
       fills: true,
+      under: path == 'admin' ? const [] : _adminDetails,
     ),
 ];
+
+/// All of them with their whole address, those under another page too.
+Iterable<(String, OverPage)> everyOverPage() sync* {
+  for (final page in overPages()) {
+    yield (page.path, page);
+    for (final next in page.under) {
+      yield ('${page.path}/${next.path}', next);
+    }
+  }
+}
+
+/// One person or one project of the node, from its list in the administration,
+/// and the parts of its page.
+final _adminDetails = [
+  for (final path in const [':id', ':id/:tab'])
+    OverPage(
+      path,
+      (at) => switch (at['page']) {
+        'users' => _adminPage(
+          (context) => admin.UserPage(
+            id: at['id'],
+            known: at.row,
+            tab: at['tab'],
+            onTab: (tab) => AppRoutes.current.move(context, AppPaths.adminUser(at['id'], tab: tab), known: at.known),
+          ),
+        ),
+        'projects' => _adminPage(
+          (context) => admin.ProjectPage(
+            id: at['id'],
+            known: at.row,
+            tab: at['tab'],
+            onTab: (tab) => AppRoutes.current.move(context, AppPaths.adminProject(at['id'], tab: tab), known: at.known),
+          ),
+        ),
+        _ => const NotFoundPage(),
+      },
+      fills: true,
+    ),
+];
+
+Widget _adminPage(WidgetBuilder page) => AdminOnly(
+  child: _later(_admin, () => Builder(builder: page), accent: ColorProps.admin),
+);

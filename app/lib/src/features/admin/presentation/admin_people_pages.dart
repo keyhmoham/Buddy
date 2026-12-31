@@ -19,11 +19,12 @@ import '../../../shared/console/console_rows.dart';
 import '../../../shared/console/console_table.dart';
 import '../../../shared/console/console_text.dart';
 import '../../../shared/console/console_tone.dart';
+import '../../../shared/navigation/app_paths.dart';
+import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/widgets/avatar.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
 import 'admin_page_host.dart';
-import 'admin_project_page.dart';
 import 'admin_user_page.dart';
 
 Widget overviewPage(AdminPageHostState host) {
@@ -356,7 +357,11 @@ Widget usersPage(AdminPageHostState host) {
                   () =>
                       host.widget.onAction('users', 'account_password', {'account': a['id'], '_name': displayName(a)}),
                 ),
-                RowAction(host.context.l10n.walletActivity, AppIcons.receiptText, () => showUser(host, a, tab: 2)),
+                RowAction(
+                  host.context.l10n.walletActivity,
+                  AppIcons.receiptText,
+                  () => showUser(host, a, tab: UserTab.wallet.name),
+                ),
                 RowAction(
                   host.context.l10n.deleteAccount,
                   AppIcons.trash2,
@@ -373,15 +378,8 @@ Widget usersPage(AdminPageHostState host) {
   );
 }
 
-void editUser(AdminPageHostState host, Map<String, dynamic> a) => host.widget.onAction('users', 'account_update', {
-  'account': a['id'],
-  'handle': a['handle'],
-  'email': a['email'],
-  'role': a['role'],
-  'is_admin': a['is_admin'],
-  'status': a['status'],
-  'profile': a['profile'] ?? <String, dynamic>{},
-});
+void editUser(AdminPageHostState host, Map<String, dynamic> a) =>
+    host.widget.onAction('users', 'account_update', accountForm(a));
 
 Widget projectsPage(AdminPageHostState host) {
   final spaces = asJsonMaps(asJsonMap(host.widget.results['spaces.space_list_all'])['spaces']);
@@ -543,16 +541,13 @@ Widget projectsPage(AdminPageHostState host) {
   );
 }
 
-void _open(AdminPageHostState host, Widget page) =>
-    unawaited(Navigator.of(host.context).push(MaterialPageRoute<void>(builder: (_) => page)));
+void showProject(AdminPageHostState host, Map<String, dynamic> project) => unawaited(
+  AppRoutes.current.open(
+    host.context,
+    AppPaths.adminProject('${project['id'] ?? project['space_id'] ?? ''}'),
+    known: project,
+  ),
+);
 
-void showProject(AdminPageHostState host, Map<String, dynamic> project) {
-  _open(host, ProjectPage(project: project, onAction: host.widget.onAction));
-}
-
-void showUser(AdminPageHostState host, Map<String, dynamic> account, {int tab = 0}) {
-  _open(
-    host,
-    UserPage(account: account, initialTab: tab, onAction: host.widget.onAction, onEdit: () => editUser(host, account)),
-  );
-}
+void showUser(AdminPageHostState host, Map<String, dynamic> account, {String tab = ''}) =>
+    unawaited(AppRoutes.current.open(host.context, AppPaths.adminUser('${account['id']}', tab: tab), known: account));

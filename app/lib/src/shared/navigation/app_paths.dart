@@ -28,8 +28,14 @@ abstract final class AppPaths {
   /// The chat [id] of the messenger [network].
   static String messengerChat(String network, String id) => _join(['chats', network, id]);
 
-  /// A space, on its feed or in the room [room].
-  static String space(String id, {String room = ''}) => _join(['chats', 'spaces', id, if (room.isNotEmpty) room]);
+  /// A space, on its feed or in the room [room], in its main conversation or in
+  /// the thread [thread].
+  static String space(String id, {String room = '', String thread = ''}) => _join([
+    'chats',
+    'spaces',
+    id,
+    if (room.isNotEmpty) ...[room, if (thread.isNotEmpty) thread],
+  ]);
 
   static String chat(ChatSummary chat) => switch (chat) {
     ChatSummary(saved: true) => assistant,
@@ -101,6 +107,10 @@ abstract final class AppPaths {
   /// the address; without one, the first.
   static String developer([String page = '']) => _join(['developer', if (page.isNotEmpty) page]);
   static String admin([String page = '']) => _join(['admin', if (page.isNotEmpty) page]);
+
+  /// One person and one project in the administration, on the part [tab].
+  static String adminUser(String id, {String tab = ''}) => _join(['admin', 'users', id, if (tab.isNotEmpty) tab]);
+  static String adminProject(String id, {String tab = ''}) => _join(['admin', 'projects', id, if (tab.isNotEmpty) tab]);
 
   static const pricing = '/pricing';
   static const howItWorks = '/how-it-works';

@@ -21,38 +21,56 @@ import '../../../shared/console/console_text.dart';
 import '../../../shared/console/console_tone.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../data/admin_reads.dart';
-import 'admin_calls.dart';
+import 'admin_detail.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
 
+/// The parts of a project's page, by their names in the address.
+enum ProjectTab { overview, machine, cost, storage, logs, people }
+
+/// One project of the node, for its administrators.
 class ProjectPage extends ConsumerStatefulWidget {
-  const ProjectPage({super.key, required this.project, required this.onAction});
-  final Map<String, dynamic> project;
-  final AdminAction onAction;
+  const ProjectPage({super.key, required this.id, this.known = const {}, this.tab = '', this.onTab});
+  final String id;
+
+  /// What the list knew of it.
+  final Map<String, dynamic> known;
+
+  /// The part that is open, a [ProjectTab]; the first without one.
+  final String tab;
+  final ValueChanged<String>? onTab;
   @override
   ConsumerState<ProjectPage> createState() => _ProjectPageState();
 }
 
-class _ProjectPageState extends ConsumerState<ProjectPage> {
-  int tab = 0;
+class _ProjectPageState extends ConsumerState<ProjectPage> with AdminDetail {
+  ProjectTab get tab => ProjectTab.values.asNameMap()[widget.tab] ?? ProjectTab.overview;
 
-  late final String _id = '${widget.project['id'] ?? widget.project['space_id'] ?? ''}';
+  late final String _id = widget.id;
 
   /// What the list knew of the project, and on top of it what was read since.
-  Map<String, dynamic> get detail => {...widget.project, ...?ref.watch(adminProjectProvider(_id)).value};
+  Map<String, dynamic> get detail => {...widget.known, ...?ref.watch(adminProjectProvider(_id)).value};
 
   Map<String, dynamic> get budget => asJsonMap(detail['budget']);
   dynamic get cap => budget['cap'] ?? (detail['budget'] is num ? detail['budget'] : null);
   dynamic get spent => detail['spent'] ?? asJsonMap(detail['usage'])['spent'] ?? budget['spent'];
 
-  void _setBudget(String id) => widget.onAction('finance', 'budget_set', {'space': id, '_cap': cap, '_spent': spent});
+  @override
+  void readAgain() => ref
+    ..invalidate(adminProjectProvider(_id))
+    ..invalidate(adminWorkProvider(_id))
+    ..invalidate(adminFilesProvider(_id));
+
+  void _setBudget(String id) => act('finance', 'budget_set', {'space': id, '_cap': cap, '_spent': spent});
 
   @override
   Widget build(BuildContext context) {
     ref.listen(adminProjectProvider(_id), tellFailure);
-    if (tab == 3) ref.listen(adminFilesProvider(_id), tellFailure);
-    final id = '${detail['id'] ?? widget.project['id']}';
-    final name = '${detail['name'] ?? widget.project['name'] ?? 'Project'}';
+    if (tab == ProjectTab.storage) ref.listen(adminFilesProvider(_id), tellFailure);
+    final read = ref.watch(adminProjectProvider(_id));
+    if (detail.isEmpty && read.hasError) return DetailGone(error: read.error, onRetry: readAgain);
+    final id = '${detail['id'] ?? _id}';
+    final name = '${detail['name'] ?? widget.known['name'] ?? 'Project'}';
     return DetailFrame(
       title: name,
       subtitle: id,
@@ -60,7 +78,7 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
         name,
         size: 44,
         icon: AppIcons.folder,
-        avatar: avatarOf(detail).isNotEmpty ? avatarOf(detail) : avatarOf(widget.project),
+        avatar: avatarOf(detail).isNotEmpty ? avatarOf(detail) : avatarOf(widget.known),
       ),
       tabs: [
         (context.l10n.overview, AppIcons.layoutDashboard),
@@ -70,18 +88,15 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
         (context.l10n.logs, AppIcons.receiptText),
         (context.l10n.people, AppIcons.people),
       ],
-      tab: tab,
-      onTab: (value) => setState(() => tab = value),
-      onRefresh: () => ref
-        ..invalidate(adminProjectProvider(_id))
-        ..invalidate(adminWorkProvider(_id))
-        ..invalidate(adminFilesProvider(_id)),
-      loading: ref.watch(adminProjectProvider(_id).select((read) => read.isLoading && !read.hasValue)),
+      tab: tab.index,
+      onTab: (value) => widget.onTab?.call(ProjectTab.values[value].name),
+      onRefresh: readAgain,
+      loading: read.isLoading && !read.hasValue,
       menu: AppPopupMenuButton<String>(
         onSelected: (value) {
           if (value == 'budget') _setBudget(id);
           if (value == 'delete') {
-            widget.onAction('spaces', 'space_delete', {'space': id, '_name': name});
+            act('spaces', 'space_delete', {'space': id, '_name': name});
           }
         },
         itemBuilder: (_) => [
@@ -91,12 +106,12 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
         ],
       ),
       child: switch (tab) {
-        0 => _overview(),
-        1 => _machine(id),
-        2 => _cost(id),
-        3 => _files(),
-        4 => _work(),
-        _ => _people(),
+        ProjectTab.overview => _overview(),
+        ProjectTab.machine => _machine(id),
+        ProjectTab.cost => _cost(id),
+        ProjectTab.storage => _files(),
+        ProjectTab.logs => _work(),
+        ProjectTab.people => _people(),
       },
     );
   }
@@ -210,7 +225,7 @@ class _ProjectPageState extends ConsumerState<ProjectPage> {
                 icon: icon,
                 label: label,
                 subtitle: hint,
-                onTap: () => widget.onAction('spaces', 'computer', {'space': id, 'operation': op}),
+                onTap: () => act('spaces', 'computer', {'space': id, 'operation': op}),
               ),
           ],
         ),

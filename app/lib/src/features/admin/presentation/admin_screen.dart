@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/error_text.dart';
-import '../../../core/utils/json_read.dart';
 import '../../../data/providers.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/style_context.dart';
@@ -14,6 +13,7 @@ import '../../../shared/navigation/app_paths.dart';
 import '../../tools/presentation/connect/mcp_sign_in.dart';
 import '../data/admin_answers.dart';
 import '../domain/admin_call.dart';
+import 'admin_action.dart';
 import 'admin_forms.dart';
 import 'admin_page_content.dart';
 import 'admin_search.dart';
@@ -81,58 +81,12 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     widget.onPage?.call(AppPaths.slug(current.label));
   }
 
-  static int _importCount(Object? value, String key) {
-    final v = value is Map ? value[key] : null;
-    return v is num ? v.toInt() : 0;
-  }
-
-  /// Why the first agent of an import was not added, null when all were.
-  static String? _importFailure(dynamic value) {
-    for (final row in asJsonMaps(asJsonMap(value)['results'])) {
-      final error = '${row['error'] ?? ''}'.trim();
-      if (row['status'] == 'failed' && error.isNotEmpty) return error;
-    }
-    return null;
-  }
-
   Future<void> runAction(AdminCall call) async {
-    final body = await showAdminActionForm(
-      context,
-      namespace: call.namespace,
-      action: call.action,
-      initialBody: call.body,
-    );
-    if (body == null || !mounted) return;
     try {
-      var value = await ref
-          .read(tootiServiceProvider)
-          .invokeAction(call.namespace, call.action, body: body, timeout: const Duration(minutes: 10));
-      String? summary;
-      if (call.namespace == 'bots' && call.action == 'agent_import_samples') {
-        // One call imports for a bounded time; carry on until nothing is left.
-        var added = _importCount(value, 'added');
-        var failed = _importCount(value, 'failed');
-        var remaining = _importCount(value, 'remaining');
-        var reason = _importFailure(value);
-        for (var round = 0; round < 40 && remaining > 0 && mounted; round++) {
-          final before = added;
-          value = await ref
-              .read(tootiServiceProvider)
-              .invokeAction(call.namespace, call.action, body: body, timeout: const Duration(minutes: 10));
-          added += _importCount(value, 'added');
-          failed += _importCount(value, 'failed');
-          reason ??= _importFailure(value);
-          remaining = _importCount(value, 'remaining');
-          if (added == before) break;
-        }
-        summary =
-            'Added $added agent${added == 1 ? '' : 's'}'
-            '${failed > 0 ? ', $failed failed${reason == null ? '' : ' ($reason)'}' : ''}'
-            '${remaining > 0 ? ', $remaining left (run import again)' : ''}';
-      }
-      if (!mounted) return;
-      ref.read(_answers!.notifier).show(call.label, value);
-      tell(summary ?? adminActionDone(call.namespace, call.action));
+      final done = await runAdminForm(context, call);
+      if (done == null || !mounted) return;
+      ref.read(_answers!.notifier).show(call.label, done.answer);
+      tell(done.said);
       await refresh(afterChange: true);
     } catch (error) {
       tell(errorText(error));

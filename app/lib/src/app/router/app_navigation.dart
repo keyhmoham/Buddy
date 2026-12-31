@@ -65,6 +65,12 @@ class AppNavigation extends AppRoutes {
     Router.neglect(appNavigatorKey.currentContext!, () => unawaited(router.replace<void>(path, extra: known)));
   }
 
+  @override
+  void correct(BuildContext context, String path) {
+    final router = _router(context);
+    Router.neglect(appNavigatorKey.currentContext!, () => router.go(path));
+  }
+
   /// Opens a page of a place. A phone puts it over the tab the person is on,
   /// so that they come back there; else it is shown in its own place.
   Future<Object?> _openPlace(BuildContext context, GoRouter router, String path, Object? known) async {

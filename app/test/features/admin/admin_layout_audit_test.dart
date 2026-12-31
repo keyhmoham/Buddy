@@ -6,8 +6,9 @@ import 'package:tooti/src/design/customization/default_theme_packs.dart';
 import 'package:tooti/src/design/theme/app_theme.dart';
 import 'package:tooti/src/design/tokens/app_icons.dart';
 import 'package:tooti/src/features/admin/presentation/admin_editors.dart';
+import 'package:tooti/src/features/admin/presentation/admin_project_page.dart';
 import 'package:tooti/src/features/admin/presentation/admin_screen.dart';
-import 'package:tooti/src/shared/console/console_table.dart';
+import 'package:tooti/src/features/admin/presentation/admin_user_page.dart';
 
 import '../../support/test_app.dart';
 import 'admin_fixtures.dart';
@@ -43,6 +44,8 @@ const sizes = {'phone': Size(390, 844), 'tablet': Size(820, 1180), 'desktop': Si
 /// Writes screenshots when ADMIN_SHOTS names a directory.
 final shots = Platform.environment['ADMIN_SHOTS'];
 
+String _idIn(String answer, String rows) => '${((adminFixtures()[answer] as Map)[rows] as List<Map>).first['id']}';
+
 void main() {
   setUpAll(() async {
     if (shots != null) await loadFonts();
@@ -55,6 +58,7 @@ void main() {
     Map<String, dynamic> data, {
     String? shot,
     Future<void> Function()? interact,
+    Widget home = const AdminScreen(),
   }) async {
     final errors = <String>[];
     final previous = FlutterError.onError;
@@ -74,7 +78,7 @@ void main() {
           MaterialApp(
             debugShowCheckedModeBanner: false,
             theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
-            home: const AdminScreen(),
+            home: home,
           ),
         ),
       );
@@ -122,26 +126,6 @@ void main() {
 
   for (final size in sizes.entries) {
     final dialogs = <String, (String, Future<void> Function(WidgetTester))>{
-      'user dialog': (
-        'Users',
-        (t) async {
-          final row = find.descendant(of: find.byType(ConsoleTable), matching: find.text('Ada Lovelace'));
-          await t.ensureVisible(row.first);
-          await t.pump();
-          await t.tap(row.first);
-          await settle(t);
-        },
-      ),
-      'project dialog': (
-        'Projects',
-        (t) async {
-          final row = find.descendant(of: find.byType(ConsoleTable), matching: find.textContaining('A project with'));
-          await t.ensureVisible(row.first);
-          await t.pump();
-          await t.tap(row.first);
-          await settle(t);
-        },
-      ),
       'model editor': (
         'Models',
         (t) async {
@@ -162,40 +146,36 @@ void main() {
     for (final entry in dialogs.entries) {
       testWidgets('${size.key} · ${entry.key} renders without errors', (tester) async {
         final (page, open) = entry.value;
-        if (entry.key == 'user dialog' || entry.key == 'project dialog') {
-          final tabs = entry.key == 'user dialog'
-              ? ['Summary', 'Purchases', 'Wallet', 'Profile & access']
-              : ['Overview', 'Machine', 'Cost', 'Storage', 'Logs', 'People'];
-          for (final tab in tabs) {
-            final errors = await pumpPage(
-              tester,
-              size.value,
-              page,
-              adminFixtures(),
-              shot:
-                  '${size.key}_dialog_${entry.key.split(' ').first}_'
-                  '${tab.replaceAll(RegExp(r'[^A-Za-z]+'), '_')}',
-              interact: () async {
-                await open(tester);
-                final segment = find.descendant(of: find.byType(DetailFrame), matching: find.text(tab));
-                await tester.ensureVisible(segment.last);
-                await tester.tap(segment.last);
-                await settle(tester);
-              },
-            );
-            expect(errors, isEmpty, reason: tab);
-          }
-        } else {
-          final errors = await pumpPage(
-            tester,
-            size.value,
-            page,
-            adminFixtures(),
-            shot: '${size.key}_dialog_${entry.key.replaceAll(' ', '_')}',
-            interact: () => open(tester),
-          );
-          expect(errors, isEmpty);
-        }
+        final errors = await pumpPage(
+          tester,
+          size.value,
+          page,
+          adminFixtures(),
+          shot: '${size.key}_dialog_${entry.key.replaceAll(' ', '_')}',
+          interact: () => open(tester),
+        );
+        expect(errors, isEmpty);
+      });
+    }
+
+    final details = <String, Widget Function()>{
+      for (final tab in UserTab.values)
+        'user, ${tab.name}': () => UserPage(id: _idIn('users.accounts_list', 'accounts'), tab: tab.name),
+      for (final tab in ProjectTab.values)
+        'project, ${tab.name}': () => ProjectPage(id: _idIn('spaces.space_list_all', 'spaces'), tab: tab.name),
+    };
+    for (final MapEntry(key: name, value: detail) in details.entries) {
+      testWidgets('${size.key} · $name renders without errors', (tester) async {
+        final errors = await pumpPage(
+          tester,
+          size.value,
+          'Overview',
+          adminFixtures(),
+          home: detail(),
+          shot: '${size.key}_${name.replaceAll(', ', '_')}',
+          interact: () async => expect(find.byType(DetailFrame), findsOneWidget),
+        );
+        expect(errors, isEmpty);
       });
     }
   }
