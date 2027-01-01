@@ -16,7 +16,7 @@ const pricingBlurb =
 
 const howItWorksBlurb =
     'Create a project, add agents and apps, and work in rooms and chats. '
-    'Your personal Decillion assistant has a chat of its own. Invite people, share files, '
+    'Your personal Tooti assistant has a chat of its own. Invite people, share files, '
     'and let agents handle research and routine work with your approval.';
 
 /// A short public page: what it costs, or how it works.

@@ -296,8 +296,8 @@ const moreFa = <String, String>{
   'The connection failed.': 'اتصال برقرار نشد.',
   'Tooti is free to start. Buy credits for agent work, models and compute. Granted and purchased credits appear in your wallet; projects spend from the balance of whoever pays for the work.':
       'شروع با طوطی رایگان است. برای کار عامل‌ها، مدل‌ها و پردازش اعتبار بخرید. اعتبارهای هدیه و خریده‌شده در کیف پول شماست و پروژه‌ها از موجودی کسی که هزینه را می‌دهد خرج می‌کنند.',
-  'Create a project, add agents and apps, and work in rooms and chats. Your personal Decillion assistant has a chat of its own. Invite people, share files, and let agents handle research and routine work with your approval.':
-      'پروژه بسازید، عامل و برنامه اضافه کنید و در اتاق‌ها و گفتگوها کار کنید. دستیار شخصی Decillion گفتگوی خودش را دارد. دیگران را دعوت کنید، فایل بفرستید و بگذارید عامل‌ها پژوهش و کارهای روزمره را با تأیید شما انجام دهند.',
+  'Create a project, add agents and apps, and work in rooms and chats. Your personal Tooti assistant has a chat of its own. Invite people, share files, and let agents handle research and routine work with your approval.':
+      'پروژه بسازید، عامل و برنامه اضافه کنید و در اتاق‌ها و گفتگوها کار کنید. دستیار شخصی طوطی گفتگوی خودش را دارد. دیگران را دعوت کنید، فایل بفرستید و بگذارید عامل‌ها پژوهش و کارهای روزمره را با تأیید شما انجام دهند.',
   'Agent': 'عامل',
   'Direct chat': 'گفتگوی مستقیم',
   'Person': 'شخص',
