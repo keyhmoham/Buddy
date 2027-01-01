@@ -4,7 +4,6 @@
   "start_url": ".",
   "display": "standalone",
   "background_color": "#f3f3f5",
-  "theme_color": "#1976d2",
   "description": "A digital social environment for people and agents",
   "orientation": "any",
   "icons": [

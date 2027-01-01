@@ -1,7 +1,10 @@
 import 'package:web/web.dart' as web;
 
 /// Sets the page colour the browser reads for its bars: every `theme-color` tag (address bar) and the background of
-/// the page itself (Chrome on Android takes the bottom bar from it). [argb] is 0xAARRGGBB; the page is opaque.
+/// the page itself (Chrome on Android takes the bottom bar of a tab from it). [argb] is 0xAARRGGBB; the page is opaque.
+///
+/// An installed app is different: its status bar follows the tag, but its system navigation bar can only take the
+/// manifest's `theme_color`, which is fixed at install time. web/manifest.json has none, so that bar follows the phone.
 ///
 /// Flutter's own engine writes a tag too (`#flutterweb-theme`, from the app's title colour) after every frame that
 /// changes it, so no tag is taken out or added here: each one that exists is changed in place, and this runs after
