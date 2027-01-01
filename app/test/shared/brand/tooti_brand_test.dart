@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -129,5 +130,13 @@ void main() {
     expect(read('$res/values-night/colors.xml'), contains(dark));
     expect(read('web/index.html'), allOf(contains("'$light'"), contains("'$dark'")));
     expect(read('web/manifest.json'), contains('"background_color": "$light"'));
+  });
+
+  // In an installed Android app Chrome paints the system navigation bar in the manifest's theme_color: one fixed
+  // colour for every theme, light and dark. Without it the bar follows the phone. The status bar is not affected,
+  // it follows the theme-color tag (core/platform/browser_chrome_web.dart).
+  test('the installed app fixes no colour on the system navigation bar', () {
+    final manifest = jsonDecode(File('web/manifest.json').readAsStringSync()) as Map<String, dynamic>;
+    expect(manifest.containsKey('theme_color'), isFalse);
   });
 }
