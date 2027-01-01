@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 final _name = RegExp(r'\bDecillion\b|دسیلیون');
 const _kept = <String, int>{
   // Lookup keys / text wrapped by Brand.say where it is shown.
-  'lib/src/core/l10n/more_fa.dart': 9,
+  'lib/src/core/l10n/more_fa.dart': 7,
   'lib/src/core/l10n/static_labels.dart': 2,
   'lib/src/data/local_messenger/engine.dart': 4,
   'lib/src/features/admin/presentation/admin_sections.dart': 1,
@@ -17,7 +17,6 @@ const _kept = <String, int>{
   'lib/src/features/messengers/presentation/ai_messengers.dart': 4,
   'lib/src/features/messengers/presentation/login/login_tutorials.dart': 8,
   'lib/src/features/tools/presentation/elpian_app/elpian_app_host.dart': 1,
-  'lib/src/shared/links/marketing_links.dart': 1,
   // The `Decillion` object that panels and plugins script against (an API name, not display text).
   'lib/src/shared/theme_slots/theme_elpian_sdk.dart': 4,
   'lib/src/data/local_messenger/runtime_source.dart': 1,
